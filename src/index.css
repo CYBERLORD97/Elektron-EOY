@@ -1,0 +1,152 @@
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/700.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/montserrat/300.css';
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --midnight: #001b16;
+  --gold: #b99a55;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #001b16;
+  color: #f1e8d8;
+  font-family: Montserrat, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #b99a55;
+  color: #001b16;
+}
+
+/* Elegant thin scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #00150f;
+}
+::-webkit-scrollbar-thumb {
+  background: #3d2f16;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b99a55;
+}
+
+/* Accessible focus */
+:focus-visible {
+  outline: 2px solid #b99a55;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .gold-text {
+    background: linear-gradient(180deg, #e8d5a4 0%, #c9a85e 45%, #a5853f 78%, #cbb276 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.38em] text-gold;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-3 bg-gold px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.28em] text-midnight transition-all duration-300 hover:bg-goldlight active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-3 border border-gold/60 px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.28em] text-ivory transition-all duration-300 hover:border-gold hover:bg-gold/10 active:scale-[0.99];
+  }
+
+  .input-luxe {
+    @apply w-full border border-gold/30 bg-midnight/60 px-4 py-3 text-sm text-ivory placeholder:text-ivory/35 transition-colors focus:border-gold focus:outline-none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    width: 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+.animate-pulse-dot {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+.animate-bar {
+  animation: barGrow 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-100a {
+  animation-delay: 0.1s;
+}
+.delay-200a {
+  animation-delay: 0.2s;
+}
+.delay-300a {
+  animation-delay: 0.3s;
+}
+.delay-400a {
+  animation-delay: 0.4s;
+}
