@@ -28,15 +28,16 @@ working rehearsal mode (data in the browser, identical rules):
 | `/results` | Live leaderboard (auto-updates, tie-aware) |
 | `/admin` | Login: `admin@elektron.example` / `GrandAffair2026` |
 
-Seeded demo codes are shown under Admin → Voting Codes. Everything you
-do there (add nominees + photos, generate codes, open/close voting,
-reset) behaves exactly as it will live.
+In rehearsal mode any full name that hasn't voted yet will work (e.g. “Test Voter”) — try
+voting twice with it to see the duplicate protection. Everything you
+do in Admin (add nominees + photos, view the voter register, open/close
+voting, reset) behaves exactly as it will live.
 
 ## Go live with Supabase (≈10 minutes)
 
 1. **Create a project** at [supabase.com](https://supabase.com).
 2. **SQL Editor → paste `supabase/schema.sql` → Run.** This creates
-   `nominees`, `votes`, `voting_codes`, `settings`, `admin_users`,
+   `nominees`, `votes` (with voter names), `settings`, `admin_users`,
    RLS policies, the Storage bucket `nominee-photos`, and the secure
    RPCs (`cast_vote`, `public_results`, `admin_reset_competition`).
 3. **Authentication → Users → Add user** — create the organiser account(s).
@@ -53,22 +54,21 @@ reset) behaves exactly as it will live.
    `supabase functions deploy cast-vote`.
 7. **Admin → QR Code tab:** enter the permanent public URL, download
    the PNG, print for table cards/signage, and test on Android + iPhone.
-8. **On the day:** Admin → Nominees (upload photos) → Voting Codes
-   (generate + download CSV, print/share one per guest) → Controls →
-   **Open Voting**. Close voting afterwards to freeze final results,
-   then **Export Results CSV**.
+8. **On the day:** Admin → Nominees (upload photos) → Controls →
+   **Open Voting**. Guests simply enter their full name to vote — no
+   codes to print or issue, and a name that has voted once is rejected
+   thereafter. Close voting afterwards to freeze final results, then
+   **Export Results CSV** (the Voter Register tab exports who voted).
 
 ## Security model
 
-- **One code, one vote — enforced by the database.** `votes.voting_code_id`
-  is `UNIQUE`, and `cast_vote()` locks the code row (`FOR UPDATE`),
-  verifies voting is open, the nominee is active and the code is unused,
-  inserts the vote and marks the code used — all in one transaction.
-  Concurrent reuse cannot double-vote.
-- **Raw codes are never stored.** Only SHA-256 hashes (+ a short
-  `GA-XXXX` hint for admin identification) are persisted. Full codes are
-  shown/exportable exactly once, at generation. Public pages never see
-  codes or hashes.
+- **One name, one vote — enforced by the database.** Guests vote with
+  their full name; a unique index on the normalised name (trimmed,
+  whitespace-collapsed, lowercased) inside the atomic `cast_vote()`
+  transaction guarantees a name can never vote twice, even under
+  simultaneous submissions.
+- **Voter names are private.** Names are visible only to administrators
+  in the Voter Register; public pages expose aggregated counts only.
 - **RLS everywhere.** Anonymous visitors can only read *active* nominees,
   settings, and aggregated standings via `public_results()`. Direct vote
   inserts, nominee edits, code generation and settings changes are
@@ -81,8 +81,8 @@ reset) behaves exactly as it will live.
 ## Event-day checklist
 
 - [ ] Nominee photos uploaded, names/departments checked, order set
-- [ ] Voting codes generated (≤150 per batch), CSV downloaded & printed
 - [ ] QR code generated from the permanent URL, printed/tested on phones
+- [ ] Duplicate-name protection spot-checked (vote, retry with same name)
 - [ ] Voting opened from Admin → Controls (takes effect instantly)
 - [ ] Leaderboard spot-checked on a second phone
 - [ ] Voting closed after the announcement window; results CSV exported
@@ -90,10 +90,10 @@ reset) behaves exactly as it will live.
 ## Testing performed
 
 Automated logic tests against the voting engine (12/12 pass): valid vote
-recorded exactly once · code reuse rejected · invalid code rejected ·
-closed voting rejected without consuming the code · reopening preserves
-unused codes · counts increment precisely · code listings expose no
-hashes. Production build (`tsc` + Vite) is clean; all four routes serve
+recorded exactly once · same name rejected (case/spacing-insensitive) ·
+invalid names rejected · closed voting rejected without consuming the
+name · reopening preserves unused names · counts increment precisely ·
+voter register exposes names to admins only. Production build (`tsc` + Vite) is clean; all four routes serve
 correctly; layout is mobile-first (2-up gallery, sticky vote bar,
 bottom-sheet code modal).
 
@@ -103,7 +103,7 @@ bottom-sheet code modal).
 src/
   pages/        Landing · Vote · Results · Admin
   components/   Layout, Ornaments (gold flourishes), Logo, NomineePhoto, admin/*
-  lib/          api.ts (Supabase ⇄ demo abstraction), codes.ts (hashing),
+  lib/          api.ts (Supabase ⇄ demo abstraction), names.ts (name rules),
                 demoStore.ts (rehearsal store), supabase.ts, types.ts
 supabase/
   schema.sql            Postgres schema, RLS, RPCs, Storage policies

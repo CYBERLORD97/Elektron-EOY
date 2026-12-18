@@ -14,7 +14,6 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const HASH_RE = /^[0-9a-f]{64}$/;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -26,17 +25,17 @@ function json(body: unknown, status = 200) {
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'NETWORK_ERROR' }, 405);
 
-  let payload: { code_hash?: unknown; nominee_id?: unknown };
+  let payload: { voter_name?: unknown; nominee_id?: unknown };
   try {
     payload = await req.json();
   } catch {
-    return json({ ok: false, error: 'INVALID_CODE' }, 400);
+    return json({ ok: false, error: 'INVALID_NAME' }, 400);
   }
 
-  const codeHash = String(payload.code_hash ?? '').toLowerCase();
+  const voterName = String(payload.voter_name ?? '').trim().replace(/\s+/g, ' ');
   const nomineeId = String(payload.nominee_id ?? '');
-  if (!HASH_RE.test(codeHash) || !UUID_RE.test(nomineeId)) {
-    return json({ ok: false, error: 'INVALID_CODE' }, 400);
+  if (voterName.length < 3 || voterName.length > 80 || !voterName.includes(' ') || !UUID_RE.test(nomineeId)) {
+    return json({ ok: false, error: 'INVALID_NAME' }, 400);
   }
 
   const supabase = createClient(
@@ -45,7 +44,7 @@ Deno.serve(async (req: Request) => {
   );
 
   const { data, error } = await supabase.rpc('cast_vote', {
-    p_code_hash: codeHash,
+    p_voter_name: voterName,
     p_nominee_id: nomineeId,
   });
   if (error) return json({ ok: false, error: 'NETWORK_ERROR' }, 502);

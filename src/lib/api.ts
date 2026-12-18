@@ -1,12 +1,12 @@
 import { supabase, isDemoMode, DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from './supabase';
 import { getDB, updateDB, subscribeDB, resetDB, demoHelpers } from './demoStore';
-import { fnvHash, hashCode, normalizeCode, generateRawCode, codeHint } from './codes';
+import { isValidFullName, nameKey, normalizeName } from './names';
 import type {
   CastVoteResult,
   EventSettings,
   Nominee,
   ResultRow,
-  VotingCodeRecord,
+  VoterRecord,
 } from './types';
 
 /**
@@ -15,14 +15,10 @@ import type {
  * Every screen talks to this module only. When Supabase credentials are
  * configured it uses Postgres + Storage + Auth; otherwise it falls back
  * to the browser-local demo store with identical semantics. Raw voting
- * codes are hashed before they ever reach a store.
+ * voter names are normalised before they ever reach a store.
  */
 
 const DEMO_SESSION_KEY = 'grand-affair-admin-session';
-
-async function hashForStore(raw: string): Promise<string> {
-  return isDemoMode ? fnvHash(normalizeCode(raw)) : hashCode(normalizeCode(raw));
-}
 
 function fileToDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -106,24 +102,24 @@ export function subscribeLive(cb: () => void): () => void {
 
 /* ─────────────────────────── Voting ─────────────────────────── */
 
-export async function castVote(rawCode: string, nomineeId: string): Promise<CastVoteResult> {
+export async function castVote(rawName: string, nomineeId: string): Promise<CastVoteResult> {
+  const displayName = normalizeName(rawName);
   try {
-    const hash = await hashForStore(rawCode);
-
     if (supabase) {
       const { data, error } = await supabase.rpc('cast_vote', {
-        p_code_hash: hash,
+        p_voter_name: displayName,
         p_nominee_id: nomineeId,
       });
       if (error) return { ok: false, error: 'NETWORK_ERROR' };
       const res = data as { ok: boolean; error?: CastVoteResult['error'] };
-      return res.ok ? { ok: true } : { ok: false, error: res.error ?? 'INVALID_CODE' };
+      return res.ok ? { ok: true } : { ok: false, error: res.error ?? 'INVALID_NAME' };
     }
 
     // Demo mode — mirrors the SQL cast_vote() transaction step for step.
-    // All checks + the write happen in one synchronous mutation, so a
-    // code can never be spent twice.
-    let result: CastVoteResult = { ok: false, error: 'INVALID_CODE' };
+    // All checks + the write happen in one synchronous mutation, and the
+    // normalised-name uniqueness check guarantees one vote per name.
+    const key = nameKey(displayName);
+    let result: CastVoteResult = { ok: false, error: 'INVALID_NAME' };
     updateDB((db) => {
       if (db.settings.voting_status !== 'open') {
         result = { ok: false, error: 'VOTING_CLOSED' };
@@ -134,23 +130,21 @@ export async function castVote(rawCode: string, nomineeId: string): Promise<Cast
         result = { ok: false, error: 'NOMINEE_UNAVAILABLE' };
         return;
       }
-      const code = db.codes.find((c) => c.code_hash === hash);
-      if (!code) {
-        result = { ok: false, error: 'INVALID_CODE' };
+      if (!isValidFullName(displayName)) {
+        result = { ok: false, error: 'INVALID_NAME' };
         return;
       }
-      if (code.is_used || db.votes.some((v) => v.voting_code_id === code.id)) {
-        result = { ok: false, error: 'CODE_ALREADY_USED' };
+      if (db.votes.some((v) => v.voter_key === key)) {
+        result = { ok: false, error: 'NAME_ALREADY_USED' };
         return;
       }
       db.votes.push({
         id: demoHelpers.uid(),
         nominee_id: nomineeId,
-        voting_code_id: code.id,
+        voter_name: displayName,
+        voter_key: key,
         created_at: demoHelpers.nowISO(),
       });
-      code.is_used = true;
-      code.used_at = demoHelpers.nowISO();
       result = { ok: true };
     });
     return result;
@@ -308,72 +302,36 @@ export async function deleteNominee(id: string): Promise<void> {
   });
 }
 
-/* ─────────────────────────── Admin: voting codes ─────────────────────────── */
+/* ─────────────────────────── Admin: voter register ─────────────────────────── */
 
-/**
- * Generates codes and returns the RAW values exactly once — the caller
- * must present/download them for distribution immediately. Only hashes
- * (plus a short hint) are ever persisted.
- */
-export async function generateCodes(count: number): Promise<string[]> {
-  const n = Math.min(150, Math.max(1, Math.floor(count)));
-  const raws: string[] = [];
-  const seen = new Set<string>();
-  while (raws.length < n) {
-    const raw = generateRawCode();
-    if (seen.has(raw)) continue;
-    seen.add(raw);
-    raws.push(raw);
-  }
-
-  if (supabase) {
-    const rows = await Promise.all(
-      raws.map(async (raw) => ({
-        code_hash: await hashCode(normalizeCode(raw)),
-        code_hint: codeHint(raw),
-      })),
-    );
-    const { error } = await supabase.from('voting_codes').insert(rows);
-    if (error) throw error;
-    return raws;
-  }
-
-  updateDB((db) => {
-    const ts = demoHelpers.nowISO();
-    raws.forEach((raw) => {
-      db.codes.push({
-        id: demoHelpers.uid(),
-        code_hash: fnvHash(normalizeCode(raw)),
-        code_hint: codeHint(raw),
-        is_used: false,
-        used_at: null,
-        created_at: ts,
-      });
-      db.demoRawCodes.push(raw);
-    });
-  });
-  return raws;
-}
-
-export async function listCodes(): Promise<VotingCodeRecord[]> {
+/** Admin-only list of who has voted (names are never exposed publicly). */
+export async function listVoters(): Promise<VoterRecord[]> {
   if (supabase) {
     const { data, error } = await supabase
-      .from('voting_codes')
-      .select('id, code_hint, is_used, used_at, created_at')
+      .from('votes')
+      .select('id, voter_name, nominee_id, created_at, nominees(full_name)')
       .order('created_at', { ascending: false })
-      .limit(1000);
+      .limit(2000);
     if (error) throw error;
-    return (data ?? []) as VotingCodeRecord[];
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      voter_name: row.voter_name,
+      nominee_id: row.nominee_id,
+      nominee_name: row.nominees?.full_name ?? null,
+      created_at: row.created_at,
+    }));
   }
-  return getDB()
-    .codes.map(({ code_hash: _h, ...rest }) => rest)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at));
-}
-
-export interface CodeStats {
-  total: number;
-  used: number;
-  unused: number;
+  const db = getDB();
+  const nameById = new Map(db.nominees.map((n) => [n.id, n.full_name]));
+  return [...db.votes]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((v) => ({
+      id: v.id,
+      voter_name: v.voter_name,
+      nominee_id: v.nominee_id,
+      nominee_name: nameById.get(v.nominee_id) ?? null,
+      created_at: v.created_at,
+    }));
 }
 
 /* ─────────────────────────── Admin: controls ─────────────────────────── */
@@ -403,7 +361,7 @@ export async function setVotingStatus(open: boolean): Promise<EventSettings> {
   return out;
 }
 
-/** Clears all votes and returns every generated code to unused (rehearsal-safe). */
+/** Clears all votes, freeing every voter name to vote again (rehearsal-safe). */
 export async function resetCompetition(): Promise<void> {
   if (supabase) {
     const { error } = await supabase.rpc('admin_reset_competition');
@@ -412,25 +370,9 @@ export async function resetCompetition(): Promise<void> {
   }
   updateDB((db) => {
     db.votes = [];
-    db.codes.forEach((c) => {
-      c.is_used = false;
-      c.used_at = null;
-    });
   });
-}
-
-export function getDemoRawCodes(): string[] {
-  return isDemoMode ? [...getDB().demoRawCodes] : [];
 }
 
 export function restoreDemoSeed(): void {
   if (isDemoMode) resetDB();
-}
-
-/** Demo mode only: an unused seeded code, for rehearsal hints. */
-export function findUnusedDemoCode(): string | null {
-  if (!isDemoMode) return null;
-  const db = getDB();
-  const usedHashes = new Set(db.codes.filter((c) => c.is_used).map((c) => c.code_hash));
-  return db.demoRawCodes.find((raw) => !usedHashes.has(fnvHash(normalizeCode(raw)))) ?? null;
 }

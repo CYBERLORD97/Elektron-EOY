@@ -10,19 +10,25 @@
 --            values ('YOUR-ADMIN-EMAIL');   -- repeat per organiser
 --   5. Copy Project URL + anon key into the app's .env.local (see README)
 --
+-- HOW VOTING WORKS
+--   Guests vote with their FULL NAME (no codes to print or issue). The
+--   normalised name (trimmed, whitespace-collapsed, lowercased) is unique
+--   in the votes table, so once a name has voted it can never vote again —
+--   enforced by a database unique index inside the atomic cast_vote()
+--   transaction, safe even under simultaneous submissions.
+--
 -- SECURITY MODEL
 --   * Public (anon) can: read ACTIVE nominees, read settings,
 --     read aggregated results via public_results(), and vote ONLY via the
---     cast_vote() RPC.
---   * Public can NEVER: insert/update/delete votes or nominees, read
---     voting_code hashes, generate codes, or change settings (RLS below).
+--     cast_vote() RPC (supplying a name + nominee).
+--   * Public can NEVER: insert/update/delete votes, read voter names,
+--     edit nominees, or change settings (RLS below). Voter names are
+--     visible to administrators only (voter register).
 --   * Admins (authenticated + present in admin_users) can manage nominees,
---     codes, settings, photos and reset the competition.
---   * Voting codes are stored ONLY as SHA-256 hashes (+ a short hint).
---     Raw codes exist solely in the CSV handed to the admin at generation.
+--     photos, settings, view the register and reset the competition.
+--   * The service-role key is never used in frontend code.
 -- ============================================================================
 
--- ── Extensions ──────────────────────────────────────────────────────────────
 create extension if not exists pgcrypto;
 
 -- ── Tables ──────────────────────────────────────────────────────────────────
@@ -37,23 +43,18 @@ create table if not exists public.nominees (
   updated_at     timestamptz not null default now()
 );
 
-create table if not exists public.voting_codes (
-  id         uuid primary key default gen_random_uuid(),
-  code_hash  text not null unique,          -- sha256 hex of normalised raw code
-  code_hint  text not null,                  -- e.g. 'GA-AB12CD' (identification only)
-  is_used    boolean not null default false,
-  used_at    timestamptz,
-  created_at timestamptz not null default now()
+create table if not exists public.votes (
+  id          uuid primary key default gen_random_uuid(),
+  nominee_id  uuid not null references public.nominees(id) on delete cascade,
+  voter_name  text not null,               -- display form, as entered (trimmed)
+  created_at  timestamptz not null default now()
 );
 
-create table if not exists public.votes (
-  id             uuid primary key default gen_random_uuid(),
-  nominee_id     uuid not null references public.nominees(id) on delete cascade,
-  voting_code_id uuid not null unique references public.voting_codes(id) on delete cascade,
-  created_at     timestamptz not null default now()
-  -- UNIQUE(voting_code_id): a code can power at most ONE vote, enforced by
-  -- the database itself even under concurrent submissions.
-);
+-- One vote per NAME, enforced by the database itself. Normalised:
+-- trimmed, internal whitespace collapsed, lowercased — so
+-- 'Adaeze Okafor', 'adaeze okafor' and 'Adaeze  Okafor' collide.
+create unique index if not exists idx_votes_voter_name_unique
+  on public.votes (lower(regexp_replace(btrim(voter_name), '\s+', ' ', 'g')));
 
 create table if not exists public.settings (
   id              uuid primary key default gen_random_uuid(),
@@ -76,7 +77,6 @@ create table if not exists public.admin_users (
 );
 
 create index if not exists idx_votes_nominee_id on public.votes (nominee_id);
-create index if not exists idx_codes_used on public.voting_codes (is_used);
 create index if not exists idx_nominees_active_order on public.nominees (is_active, display_order);
 
 -- Singleton settings row (safe to re-run)
@@ -110,7 +110,6 @@ $$;
 
 -- ── Row Level Security ──────────────────────────────────────────────────────
 alter table public.nominees     enable row level security;
-alter table public.voting_codes enable row level security;
 alter table public.votes        enable row level security;
 alter table public.settings     enable row level security;
 alter table public.admin_users  enable row level security;
@@ -135,15 +134,9 @@ create policy settings_admin_write on public.settings
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- voting_codes: NO public access at all (hashes must never leak).
-drop policy if exists codes_admin_all on public.voting_codes;
-create policy codes_admin_all on public.voting_codes
-  for all to authenticated
-  using (public.is_admin()) with check (public.is_admin());
--- (cast_vote() runs SECURITY DEFINER and updates is_used itself.)
-
--- votes: NO direct public access. Admins may read standings source rows;
--- writes happen exclusively inside cast_vote() / admin_reset_competition().
+-- votes: NO direct public access (voter names must never leak).
+-- Admins may read the register; writes happen exclusively inside
+-- cast_vote() / admin_reset_competition().
 drop policy if exists votes_admin_read on public.votes;
 create policy votes_admin_read on public.votes
   for select to authenticated using (public.is_admin());
@@ -170,15 +163,16 @@ create policy nominee_photos_admin_write on storage.objects
   with check (bucket_id = 'nominee-photos' and public.is_admin());
 
 -- ── cast_vote(): the ONLY way a vote is recorded. Fully atomic. ─────────────
--- Locks the voting-code row, validates status/code/nominee, inserts the vote
--- (UNIQUE(voting_code_id) backstops it) and marks the code used — all in one
--- transaction. Simultaneous reuse of a code therefore cannot double-vote.
-create or replace function public.cast_vote(p_code_hash text, p_nominee_id uuid)
+-- Validates the name (full name: first + surname), checks voting is open
+-- and the nominee is active, then inserts. The unique index on the
+-- normalised name is the backstop: a name that has voted before can
+-- never insert a second vote, even concurrently.
+create or replace function public.cast_vote(p_voter_name text, p_nominee_id uuid)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   v_status  text;
-  v_code    public.voting_codes%rowtype;
+  v_name    text := regexp_replace(btrim(coalesce(p_voter_name, '')), '\s+', ' ', 'g');
   v_nominee public.nominees%rowtype;
 begin
   select voting_status into v_status from public.settings order by created_at limit 1;
@@ -186,13 +180,10 @@ begin
     return jsonb_build_object('ok', false, 'error', 'VOTING_CLOSED');
   end if;
 
-  select * into v_code from public.voting_codes
-   where code_hash = p_code_hash for update;
-  if not found then
-    return jsonb_build_object('ok', false, 'error', 'INVALID_CODE');
-  end if;
-  if v_code.is_used then
-    return jsonb_build_object('ok', false, 'error', 'CODE_ALREADY_USED');
+  if char_length(v_name) < 3 or char_length(v_name) > 80
+     or position(' ' in v_name) = 0
+     or v_name !~ '^[[:alpha:]][[:alpha:] ''.-]*$' then
+    return jsonb_build_object('ok', false, 'error', 'INVALID_NAME');
   end if;
 
   select * into v_nominee from public.nominees where id = p_nominee_id;
@@ -200,23 +191,19 @@ begin
     return jsonb_build_object('ok', false, 'error', 'NOMINEE_UNAVAILABLE');
   end if;
 
-  insert into public.votes (nominee_id, voting_code_id)
-  values (p_nominee_id, v_code.id);
-
-  update public.voting_codes
-     set is_used = true, used_at = now()
-   where id = v_code.id;
+  insert into public.votes (nominee_id, voter_name)
+  values (p_nominee_id, v_name);
 
   return jsonb_build_object('ok', true);
 exception
   when unique_violation then
-    return jsonb_build_object('ok', false, 'error', 'CODE_ALREADY_USED');
+    return jsonb_build_object('ok', false, 'error', 'NAME_ALREADY_USED');
 end $$;
 
 revoke all on function public.cast_vote(text, uuid) from public;
 grant execute on function public.cast_vote(text, uuid) to anon, authenticated;
 
--- ── public_results(): aggregated standings only — never raw votes. ──────────
+-- ── public_results(): aggregated standings only — never voter names. ────────
 create or replace function public.public_results()
 returns table (
   nominee_id     uuid,
@@ -239,7 +226,7 @@ $$;
 revoke all on function public.public_results() from public;
 grant execute on function public.public_results() to anon, authenticated;
 
--- ── admin_reset_competition(): clears votes, frees every code. ──────────────
+-- ── admin_reset_competition(): clears all votes (names freed). ──────────────
 create or replace function public.admin_reset_competition()
 returns void
 language plpgsql security definer set search_path = public as $$
@@ -248,7 +235,6 @@ begin
     raise exception 'unauthorized';
   end if;
   delete from public.votes;
-  update public.voting_codes set is_used = false, used_at = null;
 end $$;
 
 revoke all on function public.admin_reset_competition() from public;

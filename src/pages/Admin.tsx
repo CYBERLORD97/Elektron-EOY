@@ -7,7 +7,6 @@ import {
   getAllNominees,
   getResults,
   getSettings,
-  listCodes,
   resetCompetition,
   restoreDemoSeed,
   setVotingStatus,
@@ -18,14 +17,14 @@ import { ElektronLogo } from '../components/Logo';
 import { StatusPill } from '../components/Layout';
 import { FlourishDivider, FrameCorners } from '../components/Ornaments';
 import { NomineesTab } from '../components/admin/NomineesTab';
-import { CodesTab } from '../components/admin/CodesTab';
+import { VotersTab } from '../components/admin/VotersTab';
 import { ConfirmModal, downloadCSV, esc, SectionTitle, StatCard } from '../components/admin/shared';
 
-type Tab = 'overview' | 'nominees' | 'codes' | 'controls' | 'qr';
+type Tab = 'overview' | 'nominees' | 'voters' | 'controls' | 'qr';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'nominees', label: 'Nominees' },
-  { id: 'codes', label: 'Voting Codes' },
+  { id: 'voters', label: 'Voter Register' },
   { id: 'controls', label: 'Controls & Results' },
   { id: 'qr', label: 'QR Code' },
 ];
@@ -60,7 +59,7 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
         <p className="eyebrow mt-7">Private Access</p>
         <h1 className="mt-3 font-display text-4xl tracking-[0.1em] text-ivory">ADMINISTRATOR</h1>
         <FlourishDivider className="mx-auto mt-4 h-4 w-44 text-gold/80" />
-        <p className="mt-3 text-[12px] text-ivory/60">Sign in to manage nominees, voting codes and results.</p>
+        <p className="mt-3 text-[12px] text-ivory/60">Sign in to manage nominees, the voter register and results.</p>
 
         <form onSubmit={submit} className="mt-7 space-y-4 text-left">
           <div>
@@ -220,7 +219,6 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
   const [activeCount, setActiveCount] = useState(0);
   const [totalVotes, setTotalVotes] = useState(0);
   const [results, setResults] = useState<ResultRow[]>([]);
-  const [codeStats, setCodeStats] = useState({ total: 0, used: 0, unused: 0 });
 
   const [confirmClose, setConfirmClose] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -236,12 +234,6 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       setActiveCount(nominees.filter((n) => n.is_active).length);
       setResults(res);
       setTotalVotes(res.reduce((a, r) => a + r.votes, 0));
-      const codes = await listCodes();
-      setCodeStats({
-        total: codes.length,
-        used: codes.filter((c) => c.is_used).length,
-        unused: codes.filter((c) => !c.is_used).length,
-      });
     } catch {
       /* keep last known values */
     }
@@ -274,7 +266,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       if (isDemoMode) restoreDemoSeed();
       setConfirmReset(false);
       setResetText('');
-      setNotice('Competition reset — all votes cleared and codes returned to unused.');
+      setNotice('Competition reset — all votes cleared and every name freed to vote again.');
       await refresh();
     } catch {
       setNotice('Reset failed. Please try again.');
@@ -343,7 +335,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               <StatCard label="Nominees" value={nomineeCount} sub={`${activeCount} active in gallery`} />
               <StatCard label="Votes received" value={totalVotes} />
-              <StatCard label="Voting codes" value={codeStats.total} sub={`${codeStats.unused} unused · ${codeStats.used} used`} />
+              <StatCard label="Unique voter names" value={totalVotes} sub="one vote per name — enforced" />
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-4 border border-gold/30 bg-forest/40 px-5 py-5">
               <div>
@@ -368,7 +360,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
-                ['1 · Prepare', 'Add nominees and photographs, generate voting codes, print the QR code.'],
+                ['1 · Prepare', 'Add nominees and photographs, print the QR code — guests vote with their names, nothing to issue.'],
                 ['2 · Open voting', 'Open voting when guests arrive — takes effect immediately everywhere.'],
                 ['3 · Close & celebrate', 'Close voting to freeze the final leaderboard, then export the results.'],
               ].map(([t, b]) => (
@@ -382,7 +374,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         )}
 
         {tab === 'nominees' && <NomineesTab />}
-        {tab === 'codes' && <CodesTab />}
+        {tab === 'voters' && <VotersTab />}
         {tab === 'qr' && <QrTab />}
 
         {tab === 'controls' && (
@@ -456,7 +448,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             <div className="mt-10 border border-red-300/35 bg-red-950/30 px-5 py-6 sm:px-6">
               <h3 className="font-display text-2xl text-red-100">Reset the competition</h3>
               <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-red-100/70">
-                Deletes every vote and returns all generated codes to unused, ready for a fresh run.
+                Deletes every vote and frees every voter name to vote again, ready for a fresh run.
                 This is permanent for all votes cast so far — it requires typing RESET to confirm.
               </p>
               <button
@@ -484,7 +476,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       <ConfirmModal
         open={confirmReset}
         title="Reset the competition?"
-        body="Every vote will be deleted and every voting code returned to unused. This cannot be undone."
+        body="Every vote will be deleted and every voter name freed to vote again. This cannot be undone."
         confirmLabel="Reset Everything"
         danger
         busy={busy || resetText !== 'RESET'}

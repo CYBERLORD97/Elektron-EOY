@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { castVote, findUnusedDemoCode, getActiveNominees, getSettings } from '../lib/api';
+import { castVote, getActiveNominees, getSettings } from '../lib/api';
 import { isDemoMode } from '../lib/supabase';
-import { isPlausibleCode, normalizeCode } from '../lib/codes';
+import { isValidFullName, normalizeName } from '../lib/names';
 import type { CastVoteError, EventSettings, Nominee } from '../lib/types';
 import { NomineePhoto } from '../components/NomineePhoto';
 import { StatusPill } from '../components/Layout';
@@ -10,13 +10,13 @@ import { FlourishDivider, FrameCorners } from '../components/Ornaments';
 import { BloomField } from '../components/motion';
 
 const ERROR_MESSAGES: Record<CastVoteError, string> = {
-  INVALID_CODE:
-    'This voting code doesn\u2019t look right. Please check the code on your invitation card and try again.',
-  CODE_ALREADY_USED:
-    'This voting code has already been used to cast a vote. Each code works once only — please ask an organiser if you need assistance.',
+  INVALID_NAME:
+    'Please enter your full name — first name and surname — exactly as you would sign it.',
+  NAME_ALREADY_USED:
+    'This name has already voted. Each name can vote once only — please check you entered your name correctly, and ask an organiser if you need assistance.',
   VOTING_CLOSED: 'Voting has now closed. Thank you for being part of The Grand Affair.',
   NOMINEE_UNAVAILABLE: 'This nominee is no longer available for voting. Please choose another nominee.',
-  NETWORK_ERROR: 'We couldn\u2019t reach the voting service. Please check your connection and try again — your code has not been used.',
+  NETWORK_ERROR: 'We couldn\u2019t reach the voting service. Please check your connection and try again — your vote has not been recorded.',
 };
 
 function CheckMark() {
@@ -55,11 +55,12 @@ export function Vote() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [code, setCode] = useState('');
+  const [voterName, setVoterName] = useState('');
+  const [confirmedName, setConfirmedName] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<Nominee | null>(null);
-  const codeInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -77,7 +78,7 @@ export function Vote() {
 
   useEffect(() => {
     if (modalOpen) {
-      const t = window.setTimeout(() => codeInputRef.current?.focus(), 120);
+      const t = window.setTimeout(() => nameInputRef.current?.focus(), 120);
       return () => window.clearTimeout(t);
     }
   }, [modalOpen]);
@@ -91,19 +92,20 @@ export function Vote() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selected || submitting) return;
-    const normalized = normalizeCode(code);
-    if (!isPlausibleCode(normalized)) {
-      setError(ERROR_MESSAGES.INVALID_CODE);
+    const name = normalizeName(voterName);
+    if (!isValidFullName(name)) {
+      setError(ERROR_MESSAGES.INVALID_NAME);
       return;
     }
     setSubmitting(true);
     setError(null);
-    const res = await castVote(normalized, selected.id);
+    const res = await castVote(name, selected.id);
     setSubmitting(false);
     if (res.ok) {
       setModalOpen(false);
       setConfirmed(selected);
-      setCode('');
+      setConfirmedName(name);
+      setVoterName('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setError(ERROR_MESSAGES[res.error ?? 'NETWORK_ERROR']);
@@ -135,9 +137,11 @@ export function Vote() {
               {confirmed.department && <p className="text-[11px] text-ivory/55">{confirmed.department}</p>}
             </div>
           </div>
-          <p className="mt-6 text-[11px] tracking-[0.14em] text-ivory/45">
-            Your voting code has been marked as used and cannot vote again.
-          </p>
+          {confirmedName && (
+            <p className="mt-6 text-[11px] tracking-[0.14em] text-ivory/45">
+              Recorded under the name “{confirmedName}” — this name cannot vote again.
+            </p>
+          )}
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to="/results" className="btn-gold w-full sm:w-auto">
               View Live Results
@@ -158,7 +162,6 @@ export function Vote() {
     );
   }
 
-  const demoHint = isDemoMode ? findUnusedDemoCode() : null;
 
   /* ── Gallery ── */
   return (
@@ -179,8 +182,8 @@ export function Vote() {
           </h1>
           <FlourishDivider className="animate-fade-up delay-200a mx-auto mt-5 h-5 w-56 text-gold/80" />
           <p className="animate-fade-up delay-200a mx-auto mt-5 max-w-xl text-[13px] leading-relaxed text-ivory/65">
-            Select the nominee whose look you admire most, then cast your vote with your unique
-            voting code. One code, one vote.
+            Select the nominee whose look you admire most, then cast your vote with your full
+            name. One name, one vote.
           </p>
           {settings && (
             <div className="mt-5">
@@ -305,7 +308,7 @@ export function Vote() {
 
           <p className="mx-auto mt-10 max-w-xl text-center text-[11px] leading-relaxed tracking-[0.06em] text-ink/55">
             You may change your selection as many times as you like before submitting. Once your
-            vote is cast, your voting code cannot be used again.
+            vote is cast under your name, that name cannot vote again.
           </p>
         </div>
       </section>
@@ -385,33 +388,33 @@ export function Vote() {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-6" noValidate={false}>
-              <label htmlFor="voting-code" className="text-[10px] font-semibold uppercase tracking-[0.3em] text-goldlight">
-                Your unique voting code
+              <label htmlFor="voter-name" className="text-[10px] font-semibold uppercase tracking-[0.3em] text-goldlight">
+                Your full name
               </label>
               <input
-                id="voting-code"
-                ref={codeInputRef}
-                value={code}
+                id="voter-name"
+                ref={nameInputRef}
+                value={voterName}
                 onChange={(e) => {
-                  setCode(e.target.value.toUpperCase());
+                  setVoterName(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="GA-XXXXXX-XXXX"
-                autoComplete="off"
-                autoCapitalize="characters"
-                autoCorrect="off"
+                placeholder="e.g. Adaeze Okafor"
+                autoComplete="name"
+                autoCapitalize="words"
                 spellCheck={false}
-                maxLength={16}
-                aria-describedby={error ? 'vote-error' : 'code-help'}
-                className="mt-2 w-full border border-gold/40 bg-deepbg px-4 py-3.5 text-center text-lg font-semibold tracking-[0.3em] text-ivory placeholder:text-ivory/25 focus:border-gold focus:outline-none"
+                maxLength={80}
+                aria-describedby={error ? 'vote-error' : 'name-help'}
+                className="mt-2 w-full border border-gold/40 bg-deepbg px-4 py-3.5 text-center text-lg font-semibold tracking-[0.08em] text-ivory placeholder:text-ivory/25 focus:border-gold focus:outline-none"
                 required
               />
-              <p id="code-help" className="mt-2 text-center text-[11px] text-ivory/50">
-                Enter the code exactly as issued — for example on your table card.
+              <p id="name-help" className="mt-2 text-center text-[11px] leading-relaxed text-ivory/50">
+                Enter your full name as you would sign it. One name, one vote — your name is kept
+                privately by the organisers and never shown publicly.
               </p>
-              {demoHint && (
+              {isDemoMode && (
                 <p className="mt-2 text-center text-[11px] text-goldlight/80">
-                  Rehearsal code: <span className="font-semibold tracking-[0.15em]">{demoHint}</span>
+                  Rehearsal mode: any full name that hasn’t voted yet will work.
                 </p>
               )}
 
@@ -421,11 +424,11 @@ export function Vote() {
                 </p>
               )}
 
-              <button type="submit" disabled={submitting || !code.trim()} className="btn-gold mt-6 w-full">
+              <button type="submit" disabled={submitting || !voterName.trim()} className="btn-gold mt-6 w-full">
                 {submitting ? 'Recording your vote…' : 'Submit Vote'}
               </button>
               <p className="mt-4 text-center text-[10px] leading-relaxed tracking-[0.08em] text-ivory/40">
-                One vote per code. Your identity is never recorded or displayed.
+                One vote per name. Results are anonymous — names are never published.
               </p>
             </form>
           </div>

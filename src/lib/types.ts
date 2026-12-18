@@ -33,18 +33,18 @@ export interface ResultRow {
   votes: number;
 }
 
-export interface VotingCodeRecord {
+export interface VoterRecord {
   id: string;
-  code_hint: string; // first characters of the raw code, for admin identification only
-  is_used: boolean;
-  used_at: string | null;
+  voter_name: string;
+  nominee_id: string;
+  nominee_name: string | null;
   created_at: string;
 }
 
 export type CastVoteError =
   | 'VOTING_CLOSED'
-  | 'INVALID_CODE'
-  | 'CODE_ALREADY_USED'
+  | 'INVALID_NAME'
+  | 'NAME_ALREADY_USED'
   | 'NOMINEE_UNAVAILABLE'
   | 'NETWORK_ERROR';
 

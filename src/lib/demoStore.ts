@@ -1,38 +1,32 @@
-import type { EventSettings, Nominee, VotingCodeRecord } from './types';
-import { fnvHash, generateRawCode } from './codes';
+import type { EventSettings, Nominee } from './types';
+import { nameKey } from './names';
 
 /**
  * DEMO MODE store.
  *
  * When no Supabase project is configured, the app runs against this
  * browser-local store so organisers can rehearse the entire event flow
- * (browse → vote → leaderboard → admin) before go-live. The data model,
- * hashing and validation rules mirror production exactly; only the
- * persistence layer differs. Nothing here is shipped as "real" data —
- * connecting Supabase (see README) swaps this store for Postgres.
+ * (browse → vote by name → leaderboard → admin). The data model and
+ * one-vote-per-name rule mirror production exactly; only persistence
+ * differs. Nothing here is shipped as "real" data — connecting Supabase
+ * (see README) swaps this store for Postgres.
  */
 
 export interface DemoVote {
   id: string;
   nominee_id: string;
-  voting_code_id: string;
+  voter_name: string; // display form, as entered (trimmed)
+  voter_key: string; // normalised lowercase key — uniqueness enforced on this
   created_at: string;
-}
-
-export interface DemoCode extends VotingCodeRecord {
-  code_hash: string;
 }
 
 export interface DemoDB {
   settings: EventSettings;
   nominees: Nominee[];
   votes: DemoVote[];
-  codes: DemoCode[];
-  /** Raw seeded demo codes, kept ONLY so demo mode can display test codes. */
-  demoRawCodes: string[];
 }
 
-const KEY = 'grand-affair-demo-db-v1';
+const KEY = 'grand-affair-demo-db-v3-names';
 const EVENT = 'grand-affair-db-changed';
 
 const uid = () => crypto.randomUUID();
@@ -64,44 +58,26 @@ function seed(): DemoDB {
     updated_at: ts,
   }));
 
-  // Rehearsal seed: a believable spread of demo votes so the leaderboard
-  // behaviour (ranking, ties, bars) can be inspected. Clearly demo data.
+  // Rehearsal seed: a believable spread of demo votes (each under a unique
+  // demo voter name) so leaderboard behaviour can be inspected.
   const seedCounts = [42, 31, 27, 18, 12, 8];
   const votes: DemoVote[] = [];
-  const codes: DemoCode[] = [];
-  const demoRawCodes: string[] = [];
-
+  let counter = 0;
   nominees.forEach((nom, ni) => {
     for (let i = 0; i < seedCounts[ni]; i++) {
-      const raw = generateRawCode();
-      const code: DemoCode = {
+      counter++;
+      const voter = `Demo Guest ${String(counter).padStart(3, '0')}`;
+      votes.push({
         id: uid(),
-        code_hash: fnvHash(raw),
-        code_hint: raw.slice(0, 7),
-        is_used: true,
-        used_at: nowISO(),
-        created_at: ts,
-      };
-      codes.push(code);
-      votes.push({ id: uid(), nominee_id: nom.id, voting_code_id: code.id, created_at: nowISO() });
+        nominee_id: nom.id,
+        voter_name: voter,
+        voter_key: nameKey(voter),
+        created_at: nowISO(),
+      });
     }
   });
 
-  // A handful of unused demo codes attendees/admins can test with.
-  for (let i = 0; i < 12; i++) {
-    const raw = generateRawCode();
-    demoRawCodes.push(raw);
-    codes.push({
-      id: uid(),
-      code_hash: fnvHash(raw),
-      code_hint: raw.slice(0, 7),
-      is_used: false,
-      used_at: null,
-      created_at: ts,
-    });
-  }
-
-  return { settings, nominees, votes, codes, demoRawCodes };
+  return { settings, nominees, votes };
 }
 
 let cache: DemoDB | null = null;

@@ -28,7 +28,7 @@ function useCountdown() {
 const STEPS = [
   { n: '01', title: 'Browse the Nominees', body: 'View photographs of this year\u2019s Best Dressed nominees.' },
   { n: '02', title: 'Select Your Favourite', body: 'Choose the look you believe deserves the honour.' },
-  { n: '03', title: 'Enter Your Voting Code', body: 'Use the unique code issued to you at the event.' },
+  { n: '03', title: 'Enter Your Name', body: 'Add your full name so your vote counts once — and only once.' },
   { n: '04', title: 'Submit Your Vote', body: 'Your vote is counted instantly and anonymously.' },
 ];
 
@@ -168,8 +168,9 @@ export function Landing() {
           </ol>
 
           <p className="mx-auto mt-8 max-w-2xl text-center text-[12px] leading-relaxed text-ivory/55">
-            Each voting code may be used <strong className="text-goldlight">once only</strong> and cannot
-            be transferred. Your vote is anonymous — no attendee information is ever displayed.
+            Each name may vote <strong className="text-goldlight">once only</strong>. Your name is kept
+            privately by the organisers purely to prevent duplicate votes — the public leaderboard is
+            fully anonymous.
           </p>
         </div>
       </section>
