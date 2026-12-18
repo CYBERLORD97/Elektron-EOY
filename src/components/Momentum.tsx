@@ -5,8 +5,6 @@ import { castVote, getActiveNominees, getResults, getSettings, subscribeLive } f
 import { isValidFullName, normalizeName } from '../lib/names';
 import type { EventSettings, Nominee } from '../lib/types';
 import { NomineePhoto } from './NomineePhoto';
-import { LacePattern } from './Ornaments';
-import { BloomField } from './motion';
 
 /**
  * Momentum Slider — adapted from the motionin.design "Momentum Slider"
@@ -230,6 +228,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
           el.style.transform = `translate3d(${visualPos}px, ${yOff}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
           el.style.opacity = String(ease);
           el.style.zIndex = String(Math.round((1 - absDist) * 100));
+          el.style.boxShadow = absDist < 0.3 ? '0 24px 48px rgba(60,50,30,0.16)' : '0 10px 24px rgba(60,50,30,0.08)';
 
           const shine = shineRefs.current[i];
           if (shine) {
@@ -571,7 +570,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
   return (
     <section
       ref={sectionRef}
-      className="film-grain relative flex min-h-screen flex-col overflow-hidden"
+      className="relative flex min-h-screen flex-col overflow-hidden"
       style={{ overflowX: 'clip' }}
       aria-label="Best Dressed nominees carousel"
     >
@@ -580,35 +579,33 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 90% 60% at 50% 0%, rgba(22,143,130,0.20), transparent 60%), radial-gradient(ellipse 65% 45% at 50% 34%, rgba(185,154,85,0.12), transparent 65%), linear-gradient(180deg,#00271E 0%,#001B16 45%,#00150F 100%)',
+            'linear-gradient(180deg,#FCFAF6 0%,#F7F2EA 55%,#FCFAF6 100%)',
         }}
         aria-hidden="true"
       />
-      <BloomField soft />
-      <LacePattern className="pointer-events-none absolute inset-x-0 top-0 h-64 w-full text-gold/[0.04]" aria-hidden="true" />
 
       {/* ── Hero ── */}
       {showHero && (
         <div className="pointer-events-none relative z-[2] flex-shrink-0 px-4 pb-6 pt-24 text-center sm:px-6 md:pb-10 md:pt-32">
           <div data-reveal className="flex items-center justify-center gap-3" style={{ opacity: 0 }}>
-            <span className="block h-px w-6" style={{ background: 'rgba(185,154,85,0.55)' }} />
-            <span className="font-display text-[12px] font-medium italic leading-none text-ivory">nº 01</span>
-            <span className="block h-1 w-1 rounded-full" style={{ background: 'rgba(185,154,85,0.5)' }} />
-            <span className="text-[10px] font-medium uppercase tracking-[0.28em]" style={{ color: 'rgba(241,232,216,0.55)' }}>
+            <span className="block h-px w-6" style={{ background: 'rgba(0,0,0,0.35)' }} />
+            <span className="font-display text-[12px] font-medium italic leading-none text-black">nº 01</span>
+            <span className="block h-1 w-1 rounded-full" style={{ background: 'rgba(0,0,0,0.35)' }} />
+            <span className="text-[10px] font-medium uppercase tracking-[0.28em]" style={{ color: 'rgba(0,0,0,0.55)' }}>
               21 · 12 · 2026 · The Grand Affair
             </span>
-            <span className="block h-px w-6" style={{ background: 'rgba(185,154,85,0.55)' }} />
+            <span className="block h-px w-6" style={{ background: 'rgba(0,0,0,0.35)' }} />
           </div>
 
           <h1
             data-reveal
-            className="mx-auto mt-6 max-w-4xl font-display font-medium leading-[1.02] tracking-[-0.025em] text-ivory"
+            className="mx-auto mt-6 max-w-4xl font-display font-medium leading-[1.02] tracking-[-0.025em] text-black"
             style={{ fontSize: 'clamp(2.6rem, 7vw, 5.5rem)', opacity: 0 }}
           >
             An evening of{' '}
             <em
-              className="italic transition-colors duration-500 hover:!text-ivory"
-              style={{ color: 'rgba(241,232,216,0.42)' }}
+              className="italic transition-colors duration-500 hover:!text-black"
+              style={{ color: 'rgba(0,0,0,0.38)' }}
             >
               excellence
             </em>
@@ -617,10 +614,10 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
           <p
             data-reveal
             className="mx-auto mt-5 max-w-lg text-sm leading-relaxed"
-            style={{ color: 'rgba(241,232,216,0.65)', opacity: 0 }}
+            style={{ color: 'rgba(0,0,0,0.62)', opacity: 0 }}
           >
             Meet the Best Dressed nominees of The Grand Affair. Add your full name and you unlock the
-            People\u2019s Choice — <span className="font-semibold text-ivory">one name, one vote</span>.
+            People\u2019s Choice — <span className="font-semibold text-black">one name, one vote</span>.
             Drag the portraits, tap one, and make it count.
           </p>
 
@@ -629,18 +626,18 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             <form
               className="flex h-[52px] items-center gap-2 rounded-full py-0 pl-5 pr-1.5"
               style={{
-                background: 'rgba(255,255,255,0.10)',
+                background: 'rgba(255,255,255,0.50)',
                 backdropFilter: 'blur(16px)',
                 WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255,255,255,0.16)',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.08)',
+                border: '1px solid rgba(0,0,0,0.10)',
+                boxShadow: '0 8px 24px rgba(60,50,30,0.08), inset 0 0 0 1px rgba(255,255,255,0.65)',
               }}
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!savedName) savePillName();
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(241,232,216,0.45)" strokeWidth="1.5" className="shrink-0" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.4)" strokeWidth="1.5" className="shrink-0" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" />
               </svg>
@@ -655,12 +652,12 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                 }}
                 placeholder="Enter your full name to vote"
                 autoComplete="name"
-                className="w-52 flex-1 bg-transparent text-[13px] text-ivory outline-none placeholder:text-ivory/40 md:w-64"
+                className="w-52 flex-1 bg-transparent text-[13px] text-black outline-none placeholder:text-black/35 md:w-64"
               />
               <button
                 type="submit"
-                className="group flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-[12px] font-semibold tracking-wide text-midnight transition-colors"
-                style={{ background: savedName ? '#168F82' : '#B99A55', color: savedName ? '#F1E8D8' : '#001B16' }}
+                className={`group flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-[12px] font-semibold tracking-wide text-white transition-colors ${savedName ? 'bg-[#B99A55] hover:bg-[#A8894A]' : 'bg-black hover:bg-neutral-800'}`}
+               
                 aria-label={savedName ? 'Name saved — choose a nominee below' : 'Save my name and choose a nominee'}
               >
                 {savedName ? 'Saved ✓' : 'Continue'}
@@ -672,20 +669,20 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             </form>
           </div>
 
-          <p data-reveal className="mt-3 text-center text-[10px] uppercase tracking-[0.24em]" style={{ color: 'rgba(241,232,216,0.45)', opacity: 0 }}>
+          <p data-reveal className="mt-3 text-center text-[10px] uppercase tracking-[0.24em]" style={{ color: 'rgba(0,0,0,0.45)', opacity: 0 }}>
             {pillError ? (
-              <span role="alert" className="font-semibold text-red-200 normal-case tracking-normal">{pillError}</span>
+              <span role="alert" className="font-semibold text-red-600 normal-case tracking-normal">{pillError}</span>
             ) : open ? (
-              <><span className="font-semibold text-ivory">One name · One vote</span> · People\u2019s Choice · Live</>
+              <><span className="font-semibold text-black">One name · One vote</span> · People\u2019s Choice · Live</>
             ) : (
               <>Voting opens at the celebration · 21 · 12 · 2026</>
             )}
           </p>
 
           {!cd.passed && (
-            <p data-reveal className="mt-4 text-[10px] uppercase tracking-[0.3em]" style={{ color: 'rgba(185,154,85,0.75)', opacity: 0 }} role="timer" aria-label="Countdown to the event">
+            <p data-reveal className="mt-4 text-[10px] uppercase tracking-[0.3em]" style={{ color: 'rgba(0,0,0,0.45)', opacity: 0 }} role="timer" aria-label="Countdown to the event">
               Doors open in{' '}
-              <span className="font-display text-sm normal-case tracking-normal text-ivory">
+              <span className="font-display text-sm normal-case tracking-normal text-black">
                 {cd.days}d : {String(cd.hours).padStart(2, '0')}h : {String(cd.mins).padStart(2, '0')}m : {String(cd.secs).padStart(2, '0')}s
               </span>
             </p>
@@ -699,18 +696,18 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
           <form
             className="flex h-[52px] items-center gap-2 rounded-full pl-5 pr-1.5"
             style={{
-              background: 'rgba(255,255,255,0.10)',
+              background: 'rgba(255,255,255,0.50)',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255,255,255,0.16)',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.08)',
+              border: '1px solid rgba(0,0,0,0.10)',
+              boxShadow: '0 8px 24px rgba(60,50,30,0.08), inset 0 0 0 1px rgba(255,255,255,0.65)',
             }}
             onSubmit={(e) => {
               e.preventDefault();
               if (!savedName) savePillName();
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(241,232,216,0.45)" strokeWidth="1.5" className="shrink-0" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.4)" strokeWidth="1.5" className="shrink-0" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6" />
             </svg>
@@ -725,20 +722,20 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               }}
               placeholder="Enter your full name to vote"
               autoComplete="name"
-              className="w-52 flex-1 bg-transparent text-[13px] text-ivory outline-none placeholder:text-ivory/40 md:w-64"
+              className="w-52 flex-1 bg-transparent text-[13px] text-black outline-none placeholder:text-black/35 md:w-64"
             />
             <button
               type="submit"
-              className="group flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-[12px] font-semibold tracking-wide transition-colors"
-              style={{ background: savedName ? '#168F82' : '#B99A55', color: savedName ? '#F1E8D8' : '#001B16' }}
+              className={`group flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-[12px] font-semibold tracking-wide text-white transition-colors ${savedName ? 'bg-[#B99A55] hover:bg-[#A8894A]' : 'bg-black hover:bg-neutral-800'}`}
+             
             >
               {savedName ? 'Saved ✓' : 'Continue'}
             </button>
           </form>
           {pillError && (
-            <p role="alert" className="mt-2 text-[12px] font-semibold text-red-200">{pillError}</p>
+            <p role="alert" className="mt-2 text-[12px] font-semibold text-red-600">{pillError}</p>
           )}
-          <p className="mt-3 text-[10px] uppercase tracking-[0.28em] text-ivory/45">
+          <p className="mt-3 text-[10px] uppercase tracking-[0.28em] text-black/45">
             Drag the portraits · Tap one to view &amp; vote
           </p>
         </div>
@@ -762,8 +759,8 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
         {slides.length === 0 && (
           <div className="flex h-full min-h-[300px] items-center justify-center px-6 text-center">
             <div>
-              <p className="font-display text-4xl italic text-goldlight">coming soon…</p>
-              <p className="mx-auto mt-3 max-w-sm text-sm text-ivory/60">
+              <p className="font-display text-4xl italic text-black/60">coming soon…</p>
+              <p className="mx-auto mt-3 max-w-sm text-sm text-black/45">
                 Nominee photographs will appear here as soon as they\u2019re published.
               </p>
             </div>
@@ -786,7 +783,8 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                 height: dims.cardH,
                 marginLeft: -dims.cardW / 2,
                 marginTop: -dims.cardH / 2,
-                clipPath: 'inset(0 round 16px)',
+                borderRadius: 16,
+                overflow: 'hidden',
                 willChange: 'transform, opacity',
                 opacity: 0,
               }}
@@ -830,7 +828,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   className="pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(to top, rgba(0,7,5,0.55) 0%, rgba(0,7,5,0.18) 22%, transparent 42%)',
+                      'linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.14) 24%, transparent 46%)',
                   }}
                   aria-hidden="true"
                 />
@@ -894,7 +892,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
           <div
             ref={backdropRef}
             className="fixed inset-0 z-[99]"
-            style={{ background: 'rgba(0,7,5,0.62)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', opacity: 0 }}
+            style={{ background: 'rgba(20,16,8,0.55)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', opacity: 0 }}
             onClick={closeModal}
             aria-hidden="true"
           />
@@ -910,8 +908,8 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               width: modalRect.width,
               height: modalRect.height,
               borderRadius: 16,
-              backgroundColor: '#00231B',
-              boxShadow: '0 40px 80px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3)',
+              backgroundColor: '#FFFFFF',
+              boxShadow: '0 40px 80px rgba(30,24,12,0.28), 0 4px 12px rgba(30,24,12,0.12)',
             }}
           >
             {/* image side */}
@@ -930,7 +928,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               )}
               <div
                 className="pointer-events-none absolute inset-0"
-                style={{ background: 'linear-gradient(to top, rgba(0,7,5,0.35), transparent 45%)' }}
+                style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.15), transparent 45%)' }}
                 aria-hidden="true"
               />
               <span
@@ -952,8 +950,8 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               className="absolute overflow-y-auto"
               style={
                 isMobileModal
-                  ? { top: '45%', left: 0, width: '100%', height: '55%', opacity: 0, backgroundColor: '#00231B' }
-                  : { left: '48%', top: 0, width: '52%', height: '100%', opacity: 0, backgroundColor: '#00231B' }
+                  ? { top: '45%', left: 0, width: '100%', height: '55%', opacity: 0, backgroundColor: '#FFFFFF' }
+                  : { left: '48%', top: 0, width: '52%', height: '100%', opacity: 0, backgroundColor: '#FFFFFF' }
               }
             >
               <div className="p-6 md:p-10">
@@ -963,12 +961,12 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       <circle cx="48" cy="48" r="45" fill="none" stroke="#B99A55" strokeWidth="1.6" strokeDasharray="283" strokeDashoffset="283" style={{ animation: 'drawCheck 0.9s ease forwards' }} />
                       <path d="M32 49l11 11 22-24" fill="none" stroke="#B99A55" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="48" strokeDashoffset="48" style={{ animation: 'drawCheck 0.55s ease 0.55s forwards' }} />
                     </svg>
-                    <h3 data-modal-reveal className="mt-6 font-display text-3xl font-medium text-ivory" style={fadeUpInit}>
+                    <h3 data-modal-reveal className="mt-6 font-display text-3xl font-medium text-black" style={fadeUpInit}>
                       Your vote has been counted
                     </h3>
-                    <p data-modal-reveal className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ivory/65" style={fadeUpInit}>
+                    <p data-modal-reveal className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-black/60" style={fadeUpInit}>
                       Thank you — your vote for{' '}
-                      <span className="font-semibold text-ivory">{activeNominee.full_name}</span> was
+                      <span className="font-semibold text-black">{activeNominee.full_name}</span> was
                       recorded under “{effectiveName}”. That name cannot vote again.
                     </p>
                     <div data-modal-reveal className="mt-7 flex flex-wrap justify-center gap-3" style={fadeUpInit}>
@@ -978,14 +976,14 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                           setModalIndex(null);
                           modalOpenRef.current = false;
                         }}
-                        className="rounded-full bg-gold px-7 py-2.5 text-[13px] font-semibold text-midnight transition-colors hover:bg-goldlight"
+                        className="rounded-full bg-black px-7 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-neutral-800"
                       >
                         View live results
                       </Link>
                       <button
                         type="button"
                         onClick={closeModal}
-                        className="rounded-full border border-white/20 px-7 py-2.5 text-[13px] font-medium text-ivory/80 transition-colors hover:border-white/50 hover:text-ivory"
+                        className="rounded-full border border-black/20 px-7 py-2.5 text-[13px] font-medium text-black/70 transition-colors hover:border-black hover:text-black"
                       >
                         Keep browsing
                       </button>
@@ -993,27 +991,27 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   </div>
                 ) : (
                   <>
-                    <p data-modal-reveal className="text-[11px] uppercase tracking-[0.28em] text-ivory/40" style={fadeUpInit}>
+                    <p data-modal-reveal className="text-[11px] uppercase tracking-[0.28em] text-black/40" style={fadeUpInit}>
                       {activeNominee.department ?? 'Best Dressed Nominee'} · The Grand Affair
                     </p>
                     <h3
                       data-modal-reveal
-                      className="mt-3 font-display font-medium leading-tight text-ivory"
+                      className="mt-3 font-display font-medium leading-tight text-black"
                       style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', ...fadeUpInit }}
                     >
                       {activeNominee.full_name}
                     </h3>
-                    <p data-modal-reveal className="mt-4 text-sm leading-relaxed text-ivory/60" style={fadeUpInit}>
+                    <p data-modal-reveal className="mt-4 text-sm leading-relaxed text-black/60" style={fadeUpInit}>
                       Nominated for Best Dressed at The Grand Affair — an evening of excellence,
                       21 December 2026 at The Hall of Odin, Ikate, Elegushi. Cast your vote below
                       with your full name: one name, one vote.
                     </p>
-                    <div data-modal-reveal className="mt-6 h-px bg-gold/20" style={fadeUpInit} aria-hidden="true" />
+                    <div data-modal-reveal className="mt-6 h-px bg-black/10" style={fadeUpInit} aria-hidden="true" />
                     <p data-modal-reveal className="mt-6" style={fadeUpInit}>
-                      <span className="font-display text-[1.6rem] font-medium text-ivory">
+                      <span className="font-display text-[1.6rem] font-medium text-black">
                         {votesMap.get(activeNominee.id) ?? 0}
                       </span>{' '}
-                      <span className="text-xs text-ivory/40">
+                      <span className="text-xs text-black/40">
                         votes
                         {totalVotes > 0 && ` · ${(((votesMap.get(activeNominee.id) ?? 0) / totalVotes) * 100).toFixed(1)}% of all votes`}
                       </span>
@@ -1026,7 +1024,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                             type="button"
                             onClick={handleVote}
                             disabled={voting}
-                            className="rounded-full bg-gold px-7 py-2.5 text-[13px] font-semibold text-midnight transition-all hover:bg-goldlight active:scale-[0.98] disabled:opacity-60"
+                            className="rounded-full bg-black px-7 py-2.5 text-[13px] font-semibold text-white transition-all hover:bg-neutral-800 active:scale-[0.98] disabled:opacity-60"
                           >
                             {voting ? 'Recording…' : `Vote as ${savedName}`}
                           </button>
@@ -1037,7 +1035,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                               setPillName('');
                               setVoterName('');
                             }}
-                            className="text-[11px] font-medium text-ivory/50 underline-offset-4 hover:text-ivory hover:underline"
+                            className="text-[11px] font-medium text-black/50 underline-offset-4 hover:text-black hover:underline"
                           >
                             Change name
                           </button>
@@ -1060,19 +1058,19 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                             }}
                             placeholder="Your full name"
                             autoComplete="name"
-                            className="w-52 rounded-full border border-gold/35 bg-midnight/70 px-5 py-2.5 text-[13px] text-ivory outline-none placeholder:text-ivory/35 focus:border-gold"
+                            className="w-52 rounded-full border border-black/15 bg-white px-5 py-2.5 text-[13px] text-black outline-none placeholder:text-black/35 focus:border-black"
                           />
                           <button
                             type="submit"
                             disabled={voting}
-                            className="rounded-full bg-gold px-7 py-2.5 text-[13px] font-semibold text-midnight transition-all hover:bg-goldlight active:scale-[0.98] disabled:opacity-60"
+                            className="rounded-full bg-black px-7 py-2.5 text-[13px] font-semibold text-white transition-all hover:bg-neutral-800 active:scale-[0.98] disabled:opacity-60"
                           >
                             {voting ? 'Recording…' : 'Vote'}
                           </button>
                         </form>
                       )}
                       {voteError && (
-                        <p role="alert" className="mt-3 max-w-md rounded-2xl border border-red-300/30 bg-red-950/50 px-4 py-2.5 text-[12px] leading-relaxed text-red-100">
+                        <p role="alert" className="mt-3 max-w-md rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] leading-relaxed text-red-700">
                           {voteError}
                         </p>
                       )}
@@ -1082,7 +1080,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                           setModalIndex(null);
                           modalOpenRef.current = false;
                         }}
-                        className="mt-4 inline-block text-[11px] font-medium text-gold underline-offset-4 hover:underline"
+                        className="mt-4 inline-block text-[11px] font-medium text-black/55 underline-offset-4 hover:text-black hover:underline"
                       >
                         Or view the live leaderboard →
                       </Link>
@@ -1090,7 +1088,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
 
                     <div data-modal-reveal className="mt-6 flex flex-wrap gap-2" style={fadeUpInit}>
                       {["People's Choice", 'One name · One vote', 'Live results'].map((b) => (
-                        <span key={b} className="rounded-full border border-white/15 px-3 py-1 text-[10px] tracking-wide text-ivory/45">
+                        <span key={b} className="rounded-full border border-black/10 px-3 py-1 text-[10px] tracking-wide text-black/50">
                           {b}
                         </span>
                       ))}

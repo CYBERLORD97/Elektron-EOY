@@ -51,7 +51,7 @@ function seed(): DemoDB {
     id: uid(),
     full_name: n,
     department: 'Department to be confirmed',
-    photograph_url: null,
+    photograph_url: `/mockups/nominee-${i + 1}.jpg`,
     is_active: true,
     display_order: i + 1,
     created_at: ts,
@@ -88,6 +88,10 @@ export function getDB(): DemoDB {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       cache = JSON.parse(raw) as DemoDB;
+      // Fill in mock-up portraits for nominees that have none yet (demo rehearsal imagery).
+      cache.nominees.forEach((n, i) => {
+        if (!n.photograph_url) n.photograph_url = `/mockups/nominee-${(i % 6) + 1}.jpg`;
+      });
       return cache;
     }
   } catch {
