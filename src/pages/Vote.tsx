@@ -6,11 +6,10 @@ export function Vote() {
       <div className="bg-[#FCFAF6] px-6 pt-14 text-center">
         <p className="text-[10px] uppercase tracking-[0.35em] text-black/45">The People’s Choice</p>
         <h1 className="mt-4 font-display text-4xl font-medium text-black md:text-5xl">
-          Cast your <em className="italic" style={{ color: '#9A7B3F' }}>vote</em>
+          Cast your vote
         </h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-black/55">
-          Enter your full name once, then drag through the nominees and tap a portrait to vote.
-          One name, one vote — your name can’t be used twice.
+          Pop your full name in once — that's your ballot. Then drag through the nominees, tap a portrait, and hit vote. Easy. (And yes, we check — one name can only vote once.)
         </p>
       </div>
       <MomentumSlider showHero={false} />

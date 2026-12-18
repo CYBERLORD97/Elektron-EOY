@@ -535,7 +535,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       const rs = await getResults().catch(() => []);
       setVotesMap(new Map(rs.map((r) => [r.nominee_id, r.votes])));
     } else if (res.error === 'NAME_ALREADY_USED') {
-      setVoteError('This name has already voted. One name, one vote — try a different spelling or ask an organiser.');
+      setVoteError('That name has voted already. One name, one vote — try another spelling, or have a word with an organiser if you think it is a mistake.');
     } else if (res.error === 'INVALID_NAME') {
       setVoteError('Please enter your full name — first name and surname.');
     } else if (res.error === 'VOTING_CLOSED') {
@@ -589,7 +589,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
         <div className="pointer-events-none relative z-[2] flex-shrink-0 px-4 pb-6 pt-24 text-center sm:px-6 md:pb-10 md:pt-32">
           <div data-reveal className="flex items-center justify-center gap-3" style={{ opacity: 0 }}>
             <span className="block h-px w-6" style={{ background: 'rgba(0,0,0,0.35)' }} />
-            <span className="font-display text-[12px] font-medium italic leading-none text-black">nº 01</span>
+            <span className="font-display text-[12px] font-medium leading-none text-black">nº 01</span>
             <span className="block h-1 w-1 rounded-full" style={{ background: 'rgba(0,0,0,0.35)' }} />
             <span className="text-[10px] font-medium uppercase tracking-[0.28em]" style={{ color: 'rgba(0,0,0,0.55)' }}>
               21 · 12 · 2026 · The Grand Affair
@@ -602,13 +602,8 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             className="mx-auto mt-6 max-w-4xl font-display font-medium leading-[1.02] tracking-[-0.025em] text-black"
             style={{ fontSize: 'clamp(2.6rem, 7vw, 5.5rem)', opacity: 0 }}
           >
-            An evening of{' '}
-            <em
-              className="italic transition-colors duration-500 hover:!text-black"
-              style={{ color: 'rgba(0,0,0,0.38)' }}
-            >
-              excellence
-            </em>
+            Who dressed{' '}
+            <span style={{ color: '#8A6D2F' }}>best</span>?
           </h1>
 
           <p
@@ -616,9 +611,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             className="mx-auto mt-5 max-w-lg text-sm leading-relaxed"
             style={{ color: 'rgba(0,0,0,0.62)', opacity: 0 }}
           >
-            Meet the Best Dressed nominees of The Grand Affair. Add your full name and you unlock the
-            People\u2019s Choice — <span className="font-semibold text-black">one name, one vote</span>.
-            Drag the portraits, tap one, and make it count.
+            Here are this year's Best Dressed nominees. Pop your name in the box, pick your favourite, done — <span className="font-semibold text-black">one name, one vote</span>. Drag through the portraits and tap one to vote.
           </p>
 
           {/* frosted name pill */}
@@ -673,7 +666,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             {pillError ? (
               <span role="alert" className="font-semibold text-red-600 normal-case tracking-normal">{pillError}</span>
             ) : open ? (
-              <><span className="font-semibold text-black">One name · One vote</span> · People\u2019s Choice · Live</>
+              <><span className="font-semibold text-black">One name · One vote</span> · Voting is live now</>
             ) : (
               <>Voting opens at the celebration · 21 · 12 · 2026</>
             )}
@@ -681,7 +674,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
 
           {!cd.passed && (
             <p data-reveal className="mt-4 text-[10px] uppercase tracking-[0.3em]" style={{ color: 'rgba(0,0,0,0.45)', opacity: 0 }} role="timer" aria-label="Countdown to the event">
-              Doors open in{' '}
+              The party starts in{' '}
               <span className="font-display text-sm normal-case tracking-normal text-black">
                 {cd.days}d : {String(cd.hours).padStart(2, '0')}h : {String(cd.mins).padStart(2, '0')}m : {String(cd.secs).padStart(2, '0')}s
               </span>
@@ -759,9 +752,9 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
         {slides.length === 0 && (
           <div className="flex h-full min-h-[300px] items-center justify-center px-6 text-center">
             <div>
-              <p className="font-display text-4xl italic text-black/60">coming soon…</p>
+              <p className="font-display text-4xl text-black/70">No nominees yet</p>
               <p className="mx-auto mt-3 max-w-sm text-sm text-black/45">
-                Nominee photographs will appear here as soon as they\u2019re published.
+                Their photos will pop up here as soon as they're published. Check back in a bit!
               </p>
             </div>
           </div>
@@ -913,24 +906,19 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             }}
           >
             {/* image side */}
-            <div ref={imgWrapRef} className="absolute left-0 top-0 overflow-hidden" style={{ width: '100%', height: '100%' }}>
+            <div ref={imgWrapRef} className="absolute left-0 top-0 overflow-hidden" style={{ width: '100%', height: '100%', backgroundColor: '#F4EEE1' }}>
               {activeNominee.photograph_url ? (
                 <img
                   ref={imgRef}
                   src={activeNominee.photograph_url}
                   alt={`Photograph of ${activeNominee.full_name}`}
-                  className="h-full w-full object-cover" style={{ objectPosition: 'center 12%' }}
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <div ref={imgRef as any} className="h-full w-full">
                   <NomineePhoto nominee={activeNominee} />
                 </div>
               )}
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.15), transparent 45%)' }}
-                aria-hidden="true"
-              />
               <span
                 className="absolute left-[14px] top-[14px] rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-white"
                 style={{
@@ -962,12 +950,10 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       <path d="M32 49l11 11 22-24" fill="none" stroke="#B99A55" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="48" strokeDashoffset="48" style={{ animation: 'drawCheck 0.55s ease 0.55s forwards' }} />
                     </svg>
                     <h3 data-modal-reveal className="mt-6 font-display text-3xl font-medium text-black" style={fadeUpInit}>
-                      Your vote has been counted
+                      Vote counted — thank you!
                     </h3>
                     <p data-modal-reveal className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      Thank you — your vote for{' '}
-                      <span className="font-semibold text-black">{activeNominee.full_name}</span> was
-                      recorded under “{effectiveName}”. That name cannot vote again.
+                      Nice one — your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. One name gets one vote, so you are all set.
                     </p>
                     <div data-modal-reveal className="mt-7 flex flex-wrap justify-center gap-3" style={fadeUpInit}>
                       <Link
@@ -1002,9 +988,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       {activeNominee.full_name}
                     </h3>
                     <p data-modal-reveal className="mt-4 text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      Nominated for Best Dressed at The Grand Affair — an evening of excellence,
-                      21 December 2026 at The Hall of Odin, Ikate, Elegushi. Cast your vote below
-                      with your full name: one name, one vote.
+                      One of this year's Best Dressed nominees. The Grand Affair is on 21 December 2026 at The Hall of Odin, Ikate, Elegushi — black tie, of course. Voting is quick: your full name, one vote, done.
                     </p>
                     <div data-modal-reveal className="mt-6 h-px bg-black/10" style={fadeUpInit} aria-hidden="true" />
                     <p data-modal-reveal className="mt-6" style={fadeUpInit}>

@@ -76,7 +76,7 @@ export function Results() {
           <h1 className="animate-fade-up delay-100a mt-4 font-display text-4xl tracking-[0.12em] text-black sm:text-6xl">
             THE GRAND AFFAIR
           </h1>
-          <p className="animate-fade-up delay-200a gold-text mt-3 font-display text-2xl italic tracking-[0.2em] sm:text-3xl">
+          <p className="animate-fade-up delay-200a gold-text mt-3 font-display text-2xl tracking-[0.2em] sm:text-3xl">
             The People’s Choice
           </p>
           <h2 className="animate-fade-up delay-200a mt-4 text-[12px] font-semibold uppercase tracking-[0.42em] text-black/70">
@@ -101,18 +101,18 @@ export function Results() {
 
         {closed && (
           <div className="animate-fade-up delay-300a mx-auto mt-8 max-w-xl border border-[#B99A55]/40 bg-[#B99A55]/[0.06] px-6 py-5 text-center" role="status">
-            <p className="font-display text-2xl tracking-[0.06em] text-[#8A6D2F]">Voting has closed</p>
+            <p className="font-display text-2xl tracking-[0.06em] text-[#8A6D2F]">Voting's closed — thank you!</p>
             <p className="mt-2 text-[12px] leading-relaxed text-black/60">
               {isTieAtTop && topVotes > 0
                 ? `The People\u2019s Choice ends in a tie at ${topVotes} votes. Congratulations to all our nominees — and thank you to everyone who voted.`
-                : 'Thank you to everyone who voted. These are the final results of the Best Dressed competition.'}
+                : 'That is a wrap — thank you to everyone who voted. Here are the final standings.'}
             </p>
           </div>
         )}
 
         {error && (
           <div className="mt-10 border border-red-200 bg-red-50 px-6 py-6 text-center" role="alert">
-            <p className="text-sm text-red-700">Results couldn’t be loaded. Please refresh in a moment.</p>
+            <p className="text-sm text-red-700">Could not load the results — give it a refresh in a moment.</p>
           </div>
         )}
 
@@ -130,10 +130,9 @@ export function Results() {
         {ranked.length === 0 && rows !== null && (
           <div className="mt-12 text-center">
             <p className="gold-text font-display text-6xl">✦</p>
-            <h3 className="mt-4 font-display text-3xl text-black">Results will appear shortly</h3>
+            <h3 className="mt-4 font-display text-3xl text-black">No votes yet</h3>
             <p className="mx-auto mt-3 max-w-md text-sm text-black/55">
-              Nominees haven’t been published yet. Once voting opens, live standings will appear here
-              automatically.
+              Nominees haven't been published yet. Once voting opens, the live standings will pop up here on their own.
             </p>
           </div>
         )}
@@ -202,7 +201,7 @@ export function Results() {
               Cast Your Vote
             </Link>
           ) : (
-            <p className="font-display text-xl italic text-black/45">An Evening of Excellence</p>
+            <p className="font-display text-xl text-black/60">Thanks for voting!</p>
           )}
           <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-black/40">
             {settings?.event_date ?? '21 December 2026'} · {settings?.event_venue ?? 'The Hall of Odin, Ikate, Elegushi'}

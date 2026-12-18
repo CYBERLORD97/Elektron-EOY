@@ -11,13 +11,12 @@ export function Landing() {
         <div className="mx-auto max-w-3xl px-6 text-center">
           <p className="text-[10px] uppercase tracking-[0.35em] text-black/45">The Evening</p>
           <h2 className="mt-5 font-display text-4xl font-medium leading-tight text-black md:text-5xl">
-            End of Year, <em className="italic" style={{ color: '#9A7B3F' }}>in full regalia.</em>
+            One big night to end the year
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-black/60">
-            On 21 December 2026, the ELEKTRON family gathers at The Hall of Odin, Ikate, Elegushi —
-            black tie, live music, and the year’s finest dressed, celebrated on a single stage.
+            On 21 December 2026, we're all heading to The Hall of Odin, Ikate, Elegushi to close out the year — black tie, good music, and the best-dressed people in the room.
           </p>
-          <p className="mt-8 font-display text-lg italic" style={{ color: '#9A7B3F' }}>
+          <p className="mt-8 font-display text-lg" style={{ color: '#9A7B3F' }}>
             “Style is a way to say who you are without having to speak.”
           </p>
           <p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-black/40">
@@ -39,11 +38,11 @@ export function Landing() {
           <div className="mt-14 grid gap-10 text-center md:grid-cols-3">
             {[
               ['01', 'Enter Your Name', 'Add your full name in the frosted pill above (or inside any portrait) — that name becomes your ballot.'],
-              ['02', 'Choose Your Favourite', 'Drag through the portraits, tap one to open it, and tap the vote button. Every portrait counts equally.'],
+              ['02', 'Choose Your Favourite', 'Drag through the portraits, tap one to see it properly, then hit the vote button.'],
               ['03', 'Watch It Live', 'The leaderboard updates in real time. One name, one vote — results are final when voting closes.'],
             ].map(([num, title, body]) => (
               <div key={num} className="px-2">
-                <p className="font-display text-2xl italic" style={{ color: '#9A7B3F' }}>{num}</p>
+                <p className="font-display text-2xl" style={{ color: '#9A7B3F' }}>{num}</p>
                 <h3 className="mt-3 font-display text-xl font-medium text-black">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-black/55">{body}</p>
               </div>
