@@ -21,12 +21,12 @@ export function Landing() {
 
       <FlourishDivider />
 
-      <section className="bg-[#FAF8F3] py-24" aria-label="How the People's Choice works">
+      <section className="bg-[#E78B32] py-24" aria-label="How the People's Choice works">
         <div className="mx-auto max-w-5xl px-6">
-          <p className="text-center text-[10px] uppercase tracking-[0.35em] text-black/45">
+          <p className="text-center text-[10px] uppercase tracking-[0.35em] text-white/75">
             The People’s Choice
           </p>
-          <h2 className="mt-5 text-center font-display text-4xl font-medium text-black md:text-5xl">
+          <h2 className="mt-5 text-center font-display text-4xl font-medium text-white md:text-5xl">
             Everyone is a judge.
           </h2>
           <div className="mt-14 grid gap-10 text-center md:grid-cols-3">
@@ -36,16 +36,16 @@ export function Landing() {
               ['03', 'Watch It Live', 'The leaderboard updates in real time. One name, one vote — results are final when voting closes.'],
             ].map(([num, title, body]) => (
               <div key={num} className="px-2">
-                <p className="font-display text-2xl" style={{ color: '#9A7B3F' }}>{num}</p>
-                <h3 className="mt-3 font-display text-xl font-medium text-black">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-black/55">{body}</p>
+                <p className="font-display text-2xl text-white/80">{num}</p>
+                <h3 className="mt-3 font-display text-xl font-medium text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/85">{body}</p>
               </div>
             ))}
           </div>
           <div className="mt-14 text-center">
             <Link
               to="/results"
-              className="inline-block rounded-full border border-black/25 px-8 py-2.5 text-[13px] font-medium text-black transition-colors hover:bg-black hover:text-white"
+              className="inline-block rounded-full border border-white/70 px-8 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-white hover:text-[#9A5514]"
             >
               View the live leaderboard
             </Link>
