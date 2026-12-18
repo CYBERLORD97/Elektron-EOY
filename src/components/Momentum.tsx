@@ -587,16 +587,6 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       {/* ── Hero ── */}
       {showHero && (
         <div className="pointer-events-none relative z-[2] flex-shrink-0 px-4 pb-6 pt-24 text-center sm:px-6 md:pb-10 md:pt-32">
-          <div data-reveal className="flex items-center justify-center gap-3" style={{ opacity: 0 }}>
-            <span className="block h-px w-6" style={{ background: 'rgba(0,0,0,0.35)' }} />
-            <span className="font-display text-[12px] font-medium leading-none text-black">nº 01</span>
-            <span className="block h-1 w-1 rounded-full" style={{ background: 'rgba(0,0,0,0.35)' }} />
-            <span className="text-[10px] font-medium uppercase tracking-[0.28em]" style={{ color: 'rgba(0,0,0,0.55)' }}>
-              21 · 12 · 2026 · The Grand Affair
-            </span>
-            <span className="block h-px w-6" style={{ background: 'rgba(0,0,0,0.35)' }} />
-          </div>
-
           <h1
             data-reveal
             className="mx-auto mt-6 max-w-4xl font-display font-medium leading-[1.02] tracking-[-0.025em] text-black"

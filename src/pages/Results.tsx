@@ -69,7 +69,9 @@ export function Results() {
   const isTieAtTop = leaders.length > 1;
 
   return (
-    <div className="bg-[#FCFAF6]">
+    <div className="relative overflow-x-clip bg-[#FCFAF6]">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-64 h-80 w-80 rounded-full bg-[#B99A55]/[0.13] blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-[36rem] h-80 w-80 rounded-full bg-[#168F82]/[0.10] blur-3xl" />
       <div className="relative mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="text-center">
           <p className="eyebrow animate-fade-up">Elektron End of Year Celebration</p>
@@ -100,7 +102,7 @@ export function Results() {
         </div>
 
         {closed && (
-          <div className="animate-fade-up delay-300a mx-auto mt-8 max-w-xl border border-[#B99A55]/40 bg-[#B99A55]/[0.06] px-6 py-5 text-center" role="status">
+          <div className="animate-fade-up delay-300a mx-auto mt-8 max-w-xl rounded-2xl border border-[#B99A55]/40 bg-[#B99A55]/[0.06] px-6 py-5 text-center" role="status">
             <p className="font-display text-2xl tracking-[0.06em] text-[#8A6D2F]">Voting's closed — thank you!</p>
             <p className="mt-2 text-[12px] leading-relaxed text-black/60">
               {isTieAtTop && topVotes > 0
@@ -111,7 +113,7 @@ export function Results() {
         )}
 
         {error && (
-          <div className="mt-10 border border-red-200 bg-red-50 px-6 py-6 text-center" role="alert">
+          <div className="mt-10 rounded-2xl border border-red-200 bg-red-50 px-6 py-6 text-center" role="alert">
             <p className="text-sm text-red-700">Could not load the results — give it a refresh in a moment.</p>
           </div>
         )}
@@ -119,7 +121,7 @@ export function Results() {
         {rows === null && !error && (
           <div className="mt-10 space-y-3" aria-busy="true" aria-label="Loading results">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="animate-pulse border border-black/10 bg-white px-4 py-4">
+              <div key={i} className="animate-pulse rounded-2xl border border-black/10 bg-white/70 px-4 py-4">
                 <div className="h-4 w-1/3 bg-black/10" />
                 <div className="mt-3 h-2 w-full bg-black/10" />
               </div>
@@ -141,10 +143,10 @@ export function Results() {
           {ranked.map((r, i) => (
             <li
               key={r.nominee_id}
-              className={`animate-fade-up border px-4 py-4 transition-colors sm:px-5 ${
+              className={`animate-fade-up rounded-2xl border px-4 py-4 transition-colors sm:px-5 ${
                 r.isLeader
-                  ? 'border-[#B99A55]/60 bg-[#B99A55]/[0.07] shadow-[0_16px_40px_rgba(60,50,30,0.10)]'
-                  : 'border-black/10 bg-white shadow-[0_2px_10px_rgba(60,50,30,0.05)]'
+                  ? 'border-[#B99A55]/40 bg-[#B99A55]/[0.10] backdrop-blur-md shadow-[0_16px_40px_rgba(60,50,30,0.10)]'
+                  : 'border-black/[0.06] bg-white/55 backdrop-blur-md shadow-[0_8px_30px_rgba(60,50,30,0.06)]'
               }`}
               style={{ animationDelay: `${i * 70}ms` }}
             >
@@ -157,7 +159,7 @@ export function Results() {
                 >
                   {r.rankLabel}
                 </span>
-                <div className="h-16 w-12 shrink-0 overflow-hidden sm:h-20 sm:w-16">
+                <div className="h-16 w-12 shrink-0 overflow-hidden rounded-xl sm:h-20 sm:w-16">
                   <NomineePhoto nominee={r} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -171,12 +173,12 @@ export function Results() {
                   </p>
                   {r.department && <p className="truncate text-[10px] uppercase tracking-[0.18em] text-black/45">{r.department}</p>}
                   <div
-                    className="mt-2.5 h-[5px] w-full bg-black/[0.06]"
+                    className="mt-2.5 h-[5px] w-full overflow-hidden rounded-full bg-black/[0.06]"
                     role="img"
                     aria-label={`${r.votes} votes, ${r.share.toFixed(1)} percent of the vote`}
                   >
                     <div
-                      className={`h-full animate-bar ${r.isLeader ? 'bg-gold' : 'bg-brandteal/70'}`}
+                      className={`h-full animate-bar rounded-full ${r.isLeader ? 'bg-gold' : 'bg-brandteal/70'}`}
                       style={{ width: `${Math.max(r.votes > 0 ? 2 : 0, r.share)}%` }}
                     />
                   </div>

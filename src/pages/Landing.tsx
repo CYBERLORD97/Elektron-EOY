@@ -16,12 +16,6 @@ export function Landing() {
           <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-black/60">
             On 21 December 2026, we're all heading to The Hall of Odin, Ikate, Elegushi to close out the year — black tie, good music, and the best-dressed people in the room.
           </p>
-          <p className="mt-8 font-display text-lg" style={{ color: '#9A7B3F' }}>
-            “Style is a way to say who you are without having to speak.”
-          </p>
-          <p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-black/40">
-            — Rachel Zoe
-          </p>
         </div>
       </section>
 

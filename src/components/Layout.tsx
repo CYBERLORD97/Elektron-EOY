@@ -95,13 +95,6 @@ export function Layout() {
           <p className="mt-1 text-[10px] uppercase tracking-[0.34em] text-ivory/50">
             {settings?.event_tagline ?? 'An Evening of Excellence'}
           </p>
-          <p className="mt-4 text-[11px] tracking-[0.18em] text-ivory/45">
-            {settings?.event_date ?? '21 December 2026'} · {settings?.event_venue ?? 'The Hall of Odin, Ikate, Elegushi'} · A
-            Black Tie Event
-          </p>
-          <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-ivory/35">
-            Elektron End of Year Celebration — Best Dressed Competition
-          </p>
         </div>
       </footer>
     </div>
