@@ -86,8 +86,15 @@ export function Layout() {
 
       <footer className="border-t border-gold/25 bg-forest">
         <div className="mx-auto max-w-6xl px-4 py-12 text-center sm:px-6">
-          <ElektronLogo variant="light" tone="white" heightClass="h-14 md:h-16" />
-          <div aria-hidden="true" className="mx-auto mt-6 h-px w-80 max-w-[80vw] bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
+          <div className="relative flex justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-1/2 h-px w-80 max-w-[80vw] -translate-x-1/2 bg-gradient-to-r from-transparent via-gold/70 to-transparent"
+            />
+            <span className="relative bg-forest px-6 pb-1">
+              <ElektronLogo variant="light" tone="white" heightClass="h-14 md:h-16" />
+            </span>
+          </div>
           <p
             className="mt-6 font-display text-2xl tracking-[0.22em]"
             style={{
