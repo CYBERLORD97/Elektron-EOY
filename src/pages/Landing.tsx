@@ -21,7 +21,7 @@ export function Landing() {
 
       <FlourishDivider />
 
-      <section className="bg-[#E78B32] py-24" aria-label="How the People's Choice works">
+      <section className="bg-[#C2661A] py-24" aria-label="How the People's Choice works">
         <div className="mx-auto max-w-5xl px-6">
           <p className="text-center text-[10px] uppercase tracking-[0.35em] text-white/75">
             The People’s Choice
