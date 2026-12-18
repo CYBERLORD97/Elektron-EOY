@@ -5,6 +5,7 @@ import type { EventSettings, ResultRow } from '../lib/types';
 import { NomineePhoto } from '../components/NomineePhoto';
 import { StatusPill } from '../components/Layout';
 import { FlourishDivider } from '../components/Ornaments';
+import { BloomField } from '../components/motion';
 
 interface RankedRow extends ResultRow {
   rankLabel: string;
@@ -77,6 +78,7 @@ export function Results() {
             'radial-gradient(ellipse 75% 70% at 50% 0%, rgba(185,154,85,0.12), transparent 65%), linear-gradient(180deg,#00231B,#001B16)',
         }}
       />
+      <BloomField soft anchorTop />
       <div className="relative mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="text-center">
           <p className="eyebrow animate-fade-up">Elektron End of Year Celebration</p>

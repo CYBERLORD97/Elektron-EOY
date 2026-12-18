@@ -7,6 +7,7 @@ import type { CastVoteError, EventSettings, Nominee } from '../lib/types';
 import { NomineePhoto } from '../components/NomineePhoto';
 import { StatusPill } from '../components/Layout';
 import { FlourishDivider, FrameCorners } from '../components/Ornaments';
+import { BloomField } from '../components/motion';
 
 const ERROR_MESSAGES: Record<CastVoteError, string> = {
   INVALID_CODE:
@@ -170,6 +171,7 @@ export function Vote() {
               'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(22,143,130,0.15), transparent 60%), linear-gradient(180deg,#00231B,#001B16)',
           }}
         />
+        <BloomField soft />
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
           <p className="eyebrow animate-fade-up">Elektron End of Year Celebration</p>
           <h1 className="animate-fade-up delay-100a mt-4 font-display text-5xl tracking-[0.12em] text-ivory sm:text-6xl">

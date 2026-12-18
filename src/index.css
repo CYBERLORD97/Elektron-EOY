@@ -150,3 +150,42 @@ body {
 .delay-400a {
   animation-delay: 0.4s;
 }
+
+/* ── Lens Bloom atmosphere ─────────────────────────────────────── */
+@keyframes bloomBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+@keyframes floatUp {
+  0% { transform: translateY(24px); opacity: 0; }
+  15% { opacity: var(--o, 0.2); }
+  85% { opacity: var(--o, 0.2); }
+  100% { transform: translateY(-150px); opacity: 0; }
+}
+@keyframes driftGlow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(26px, -18px) scale(1.08); }
+}
+
+.animate-bloom { animation: bloomBreathe 10s ease-in-out infinite; }
+.animate-float-up { animation: floatUp 22s linear infinite; }
+.animate-drift { animation: driftGlow 16s ease-in-out infinite; }
+
+/* film grain (photographic texture, very subtle) */
+.film-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bloom,
+  .animate-float-up,
+  .animate-drift {
+    animation: none;
+  }
+}

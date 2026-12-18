@@ -4,6 +4,7 @@ import { ElektronLogo } from '../components/Logo';
 import { FlourishDivider, FrameCorners, LacePattern } from '../components/Ornaments';
 import { StatusPill } from '../components/Layout';
 import { getSettings } from '../lib/api';
+import { BloomField, PointerBloom, Reveal } from '../components/motion';
 import type { EventSettings } from '../lib/types';
 
 const EVENT_INSTANT = new Date('2026-12-21T18:00:00+01:00').getTime(); // Africa/Lagos
@@ -31,24 +32,6 @@ const STEPS = [
   { n: '04', title: 'Submit Your Vote', body: 'Your vote is counted instantly and anonymously.' },
 ];
 
-const PALETTE = [
-  {
-    name: 'Emerald Green',
-    meaning: 'Symbol of Prestige, Growth and Distinction.',
-    swatch: 'radial-gradient(circle at 32% 30%, #0d5c43, #003B2D 62%, #001B16)',
-  },
-  {
-    name: 'Antique Gold',
-    meaning: 'Represents Achievement, Success and Celebration.',
-    swatch: 'radial-gradient(circle at 32% 30%, #e6cf9a, #B99A55 58%, #8a6f35)',
-  },
-  {
-    name: 'Warm Ivory',
-    meaning: 'Signifies Elegance, Purity and Timelessness.',
-    swatch: 'radial-gradient(circle at 32% 30%, #fffaf0, #F1E8D8 58%, #d9c9a8)',
-  },
-];
-
 export function Landing() {
   const [settings, setSettings] = useState<EventSettings | null>(null);
   const cd = useCountdown();
@@ -62,7 +45,7 @@ export function Landing() {
   return (
     <div>
       {/* ── Hero: a digital interpretation of the invitation ── */}
-      <section className="relative overflow-hidden">
+      <section className="film-grain relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -70,10 +53,12 @@ export function Landing() {
               'radial-gradient(ellipse 90% 55% at 50% 0%, rgba(22,143,130,0.16), transparent 60%), radial-gradient(ellipse 70% 50% at 50% 38%, rgba(185,154,85,0.10), transparent 65%), linear-gradient(180deg, #00231B 0%, #001B16 55%, #00150F 100%)',
           }}
         />
+        <BloomField />
+        <PointerBloom />
         <LacePattern className="pointer-events-none absolute inset-x-0 top-0 h-72 w-full text-gold/[0.045]" />
         <LacePattern className="pointer-events-none absolute inset-x-0 bottom-0 h-56 w-full text-gold/[0.04]" />
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14">
+        <div className="relative z-[2] mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14">
           <div className="relative border border-gold/45 px-5 py-14 text-center sm:px-10 sm:py-20">
             <FrameCorners />
             <div className="animate-fade-up">
@@ -166,19 +151,19 @@ export function Landing() {
       {/* ── How to vote ── */}
       <section className="border-t border-gold/15 bg-forest/40">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="text-center">
+          <Reveal className="text-center">
             <p className="eyebrow">Your Voice, Counted</p>
             <h2 className="mt-3 font-display text-4xl tracking-[0.1em] text-ivory sm:text-5xl">HOW TO VOTE</h2>
             <FlourishDivider className="mx-auto mt-5 h-5 w-56 text-gold/80" />
-          </div>
+          </Reveal>
 
           <ol className="mt-12 grid gap-px border border-gold/25 bg-gold/25 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((s) => (
-              <li key={s.n} className="bg-midnight px-6 py-8 text-center">
+            {STEPS.map((s, i) => (
+              <Reveal key={s.n} as="li" delay={i * 120} className="bg-midnight px-6 py-8 text-center">
                 <span className="font-display text-4xl text-gold/90">{s.n}</span>
                 <h3 className="mt-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-ivory">{s.title}</h3>
                 <p className="mt-2 text-[12px] leading-relaxed text-ivory/60">{s.body}</p>
-              </li>
+              </Reveal>
             ))}
           </ol>
 
@@ -189,10 +174,10 @@ export function Landing() {
         </div>
       </section>
 
-      {/* ── Event details + palette ── */}
+      {/* ── Event details ── */}
       <section className="relative">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+          <Reveal>
             <div>
               <p className="eyebrow">The Occasion</p>
               <h2 className="mt-3 font-display text-4xl tracking-[0.08em] text-ivory">
@@ -212,34 +197,14 @@ export function Landing() {
                   </div>
                 ))}
               </dl>
-              <Link to="/vote" className="btn-outline mt-8">
-                Meet the Nominees
-              </Link>
-            </div>
-
-            <div>
-              <p className="eyebrow">Colour Palette</p>
-              <h2 className="mt-3 font-display text-4xl tracking-[0.08em] text-ivory">Tonight\u2019s Colours</h2>
-              <div className="mt-8 grid grid-cols-3 gap-4 sm:gap-6">
-                {PALETTE.map((c) => (
-                  <div key={c.name} className="text-center">
-                    <div
-                      className="mx-auto aspect-square w-full max-w-[128px] rounded-full border border-gold/50 shadow-luxe"
-                      style={{ background: c.swatch }}
-                      aria-hidden="true"
-                    />
-                    <h3 className="mt-4 font-display text-base tracking-[0.08em] text-goldlight sm:text-lg">
-                      {c.name.toUpperCase()}
-                    </h3>
-                    <p className="mt-1 text-[10px] leading-relaxed text-ivory/55 sm:text-[11px]">{c.meaning}</p>
-                  </div>
-                ))}
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <Link to="/vote" className="btn-outline">
+                  Meet the Nominees
+                </Link>
+                <p className="font-display text-lg italic text-ivory/60">“A Black Tie Event”</p>
               </div>
-              <p className="mt-8 text-center font-display text-lg italic text-ivory/60">
-                “A Black Tie Event”
-              </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>
