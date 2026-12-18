@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ElektronLogo } from './Logo';
-import { FlourishDivider, FrameCorners, LacePattern } from './Ornaments';
+import { CornerFlourish, LacePattern } from './Ornaments';
 import { getSettings, subscribeLive } from '../lib/api';
 import { isDemoMode } from '../lib/supabase';
 import type { EventSettings } from '../lib/types';
@@ -86,27 +86,53 @@ export function Layout() {
       </main>
 
       <footer className="relative overflow-hidden border-t border-gold/25 bg-forest">
-        <LacePattern className="pointer-events-none absolute inset-0 h-full w-full text-gold/[0.06]" aria-hidden="true" />
-        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-          <div className="relative border border-gold/30 px-6 py-9 text-center sm:px-10">
-            <FrameCorners />
-            <ElektronLogo variant="light" tone="white" heightClass="h-12" />
-            <FlourishDivider className="mx-auto mt-6 h-5 w-60 text-gold/80" />
-            <p
-              className="mt-5 font-display text-2xl tracking-[0.22em]"
-              style={{
-                backgroundImage: 'linear-gradient(180deg, #E8D5A4 0%, #C9A85E 45%, #A5853F 78%, #CBB276 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-              }}
-            >
-              THE GRAND AFFAIR
-            </p>
-            <p className="mt-2 text-[10px] uppercase tracking-[0.34em] text-ivory/60">
-              {settings?.event_tagline ?? 'An Evening of Excellence'}
-            </p>
+        {/* gold illustrations rising from the bottom corners, like the invite */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-56 w-80"
+          style={{
+            WebkitMaskImage: 'radial-gradient(ellipse 90% 100% at 0% 100%, black 25%, transparent 72%)',
+            maskImage: 'radial-gradient(ellipse 90% 100% at 0% 100%, black 25%, transparent 72%)',
+          }}
+        >
+          <LacePattern className="h-full w-full text-gold/[0.09]" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-0 h-56 w-80"
+          style={{
+            WebkitMaskImage: 'radial-gradient(ellipse 90% 100% at 100% 100%, black 25%, transparent 72%)',
+            maskImage: 'radial-gradient(ellipse 90% 100% at 100% 100%, black 25%, transparent 72%)',
+          }}
+        >
+          <LacePattern className="h-full w-full text-gold/[0.09]" />
+        </div>
+        <CornerFlourish flipY className="absolute bottom-4 left-4 h-24 w-24 text-gold/45" />
+        <CornerFlourish flipX flipY className="absolute bottom-4 right-4 h-24 w-24 text-gold/45" />
+        <div className="relative mx-auto max-w-6xl px-4 py-14 text-center sm:px-6">
+          <div className="relative flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 h-px w-72 max-w-[80vw] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-gold/50 to-transparent"
+            />
+            <span className="relative bg-forest px-6">
+              <ElektronLogo variant="light" tone="white" heightClass="h-12 md:h-14" />
+            </span>
           </div>
+          <p
+            className="mt-8 font-display text-2xl tracking-[0.22em]"
+            style={{
+              backgroundImage: 'linear-gradient(180deg, #E8D5A4 0%, #C9A85E 45%, #A5853F 78%, #CBB276 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+            }}
+          >
+            THE GRAND AFFAIR
+          </p>
+          <p className="mt-2 text-[10px] uppercase tracking-[0.34em] text-ivory/60">
+            {settings?.event_tagline ?? 'An Evening of Excellence'}
+          </p>
         </div>
       </footer>
     </div>
