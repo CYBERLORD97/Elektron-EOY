@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ElektronLogo } from './Logo';
-import { FlourishDivider } from './Ornaments';
 import { getSettings, subscribeLive } from '../lib/api';
 import { isDemoMode } from '../lib/supabase';
 import type { EventSettings } from '../lib/types';
@@ -87,8 +86,8 @@ export function Layout() {
 
       <footer className="border-t border-gold/25 bg-forest">
         <div className="mx-auto max-w-6xl px-4 py-12 text-center sm:px-6">
-          <ElektronLogo variant="light" tone="white" heightClass="h-12 md:h-14" />
-          <FlourishDivider className="mx-auto mt-7 h-6 w-72 max-w-[80vw] text-gold/80" />
+          <ElektronLogo variant="light" tone="white" heightClass="h-14 md:h-16" />
+          <div aria-hidden="true" className="mx-auto mt-6 h-px w-80 max-w-[80vw] bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
           <p
             className="mt-6 font-display text-2xl tracking-[0.22em]"
             style={{
