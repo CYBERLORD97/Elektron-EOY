@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ElektronLogo } from './Logo';
-import { FlourishDivider } from './Ornaments';
+import { FlourishDivider, FrameCorners, LacePattern } from './Ornaments';
 import { getSettings, subscribeLive } from '../lib/api';
 import { isDemoMode } from '../lib/supabase';
 import type { EventSettings } from '../lib/types';
@@ -85,20 +85,28 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-gold/20 bg-forest">
-        <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:px-6">
-          <div className="flex justify-center">
-            <span className="inline-flex items-center rounded-full bg-[#F1E8D8] px-7 py-3.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
-              <ElektronLogo variant="light" heightClass="h-11" />
-            </span>
+      <footer className="relative overflow-hidden border-t border-gold/25 bg-forest">
+        <LacePattern className="pointer-events-none absolute inset-0 h-full w-full text-gold/[0.06]" aria-hidden="true" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+          <div className="relative border border-gold/30 px-6 py-9 text-center sm:px-10">
+            <FrameCorners />
+            <ElektronLogo variant="light" tone="white" heightClass="h-12" />
+            <FlourishDivider className="mx-auto mt-6 h-5 w-60 text-gold/80" />
+            <p
+              className="mt-5 font-display text-2xl tracking-[0.22em]"
+              style={{
+                backgroundImage: 'linear-gradient(180deg, #E8D5A4 0%, #C9A85E 45%, #A5853F 78%, #CBB276 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+              }}
+            >
+              THE GRAND AFFAIR
+            </p>
+            <p className="mt-2 text-[10px] uppercase tracking-[0.34em] text-ivory/60">
+              {settings?.event_tagline ?? 'An Evening of Excellence'}
+            </p>
           </div>
-          <FlourishDivider className="mx-auto mt-5 h-5 w-56 text-gold/70" />
-          <p className="mt-4 font-display text-xl tracking-[0.18em] text-ivory/90">
-            THE GRAND AFFAIR
-          </p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.34em] text-ivory/50">
-            {settings?.event_tagline ?? 'An Evening of Excellence'}
-          </p>
         </div>
       </footer>
     </div>
