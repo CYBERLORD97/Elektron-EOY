@@ -79,6 +79,35 @@ export function FlourishDivider({ className = '' }: { className?: string }) {
   );
 }
 
+/** Rotating circular badge — a signature studio flourish for the hero. */
+export function RotatingBadge({
+  text = "BEST DRESSED • PEOPLE'S CHOICE • LIVE VOTING • ",
+  className = '',
+  size = 190,
+}: {
+  text?: string;
+  className?: string;
+  size?: number;
+}) {
+  const id = 'ga-badge-circle';
+  return (
+    <div className={`relative ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 200 200" className="animate-spin-slow h-full w-full">
+        <defs>
+          <path id={id} d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+        </defs>
+        <text className="fill-gold" style={{ fontSize: 16.5, letterSpacing: 3.5, fontWeight: 700, fontFamily: 'Sora, sans-serif' }}>
+          <textPath href={`#${id}`}>{text}</textPath>
+        </text>
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-accent text-5xl italic text-goldlight">
+        ✦
+      </span>
+      <span className="absolute inset-[22%] rounded-full border border-gold/35" />
+    </div>
+  );
+}
+
 /** Subtle damask-style texture derived from the invitation's lace motif. */
 export function LacePattern({ className = '' }: { className?: string }) {
   return (

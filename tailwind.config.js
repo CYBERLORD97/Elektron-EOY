@@ -19,8 +19,12 @@ export default {
         ink: '#12211C',
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        sans: ['Montserrat', 'system-ui', 'sans-serif'],
+        // Less formal, contemporary studio pairing:
+        // Sora for punchy display type, Manrope for UI/body,
+        // Fraunces italic for flair accent words.
+        display: ['Sora', 'Manrope', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        accent: ['Fraunces', 'Georgia', 'serif'],
       },
       letterSpacing: {
         widest2: '0.35em',
@@ -28,6 +32,7 @@ export default {
       boxShadow: {
         luxe: '0 24px 60px -24px rgba(0,0,0,0.65)',
         card: '0 10px 34px -12px rgba(0,27,22,0.35)',
+        glow: '0 0 0 1px rgba(185,154,85,0.45), 0 18px 50px -18px rgba(185,154,85,0.45)',
       },
     },
   },

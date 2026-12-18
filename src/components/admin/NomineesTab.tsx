@@ -6,7 +6,7 @@ import {
   updateNominee,
   type NomineeInput,
 } from '../../lib/api';
-import type { Nominee } from '../../lib/types';
+import type { Category, Nominee } from '../../lib/types';
 import { NomineePhoto } from '../NomineePhoto';
 import { ConfirmModal, SectionTitle } from './shared';
 
@@ -16,6 +16,7 @@ const MAX_MB = 10;
 interface FormState {
   full_name: string;
   department: string;
+  category: Category;
   display_order: number;
   is_active: boolean;
 }
@@ -23,7 +24,7 @@ interface FormState {
 export function NomineesTab() {
   const [nominees, setNominees] = useState<Nominee[] | null>(null);
   const [editing, setEditing] = useState<Nominee | 'new' | null>(null);
-  const [form, setForm] = useState<FormState>({ full_name: '', department: '', display_order: 1, is_active: true });
+  const [form, setForm] = useState<FormState>({ full_name: '', department: '', category: 'male', display_order: 1, is_active: true });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function NomineesTab() {
 
   function openNew() {
     const next = (nominees?.length ?? 0) + 1;
-    setForm({ full_name: '', department: '', display_order: next, is_active: true });
+    setForm({ full_name: '', department: '', category: 'male', display_order: next, is_active: true });
     setPhotoFile(null);
     setPhotoPreview(null);
     setPhotoError(null);
@@ -52,6 +53,7 @@ export function NomineesTab() {
     setForm({
       full_name: n.full_name,
       department: n.department ?? '',
+      category: n.category,
       display_order: n.display_order,
       is_active: n.is_active,
     });
@@ -88,6 +90,7 @@ export function NomineesTab() {
     const input: NomineeInput = {
       full_name: form.full_name.trim(),
       department: form.department.trim() || null,
+      category: form.category,
       display_order: Number(form.display_order) || 1,
       is_active: form.is_active,
       photoFile,
@@ -123,6 +126,7 @@ export function NomineesTab() {
       await updateNominee(n.id, {
         full_name: n.full_name,
         department: n.department,
+        category: n.category,
         display_order: n.display_order,
         is_active: !n.is_active,
       });
@@ -263,6 +267,29 @@ export function NomineesTab() {
               <div>
                 <label htmlFor="nom-name" className={labelCls}>Full name *</label>
                 <input id="nom-name" className={inputCls} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="e.g. Adaeze Okafor" required />
+              </div>
+              <div>
+                <span className={labelCls} id="nom-cat-label">Category *</span>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="nom-cat-label">
+                  {(['male', 'female'] as Category[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="radio"
+                      aria-checked={form.category === cat}
+                      onClick={() => setForm({ ...form, category: cat })}
+                      className={`rounded-full border px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.2em] transition-all ${
+                        form.category === cat
+                          ? cat === 'male'
+                            ? 'border-brandteal bg-brandteal text-ivory'
+                            : 'border-gold bg-gold text-midnight'
+                          : 'border-gold/30 text-ivory/60 hover:border-gold/70 hover:text-ivory'
+                      }`}
+                    >
+                      {cat === 'male' ? '♂ Male' : '♀ Female'}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div>
                 <label htmlFor="nom-dept" className={labelCls}>Department / designation (optional)</label>

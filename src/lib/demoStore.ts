@@ -1,4 +1,4 @@
-import type { EventSettings, Nominee, VotingCodeRecord } from './types';
+import type { Category, EventSettings, Nominee, VotingCodeRecord } from './types';
 import { fnvHash, generateRawCode } from './codes';
 
 /**
@@ -52,21 +52,36 @@ function seed(): DemoDB {
     updated_at: ts,
   };
 
-  const names = ['Nominee One', 'Nominee Two', 'Nominee Three', 'Nominee Four', 'Nominee Five', 'Nominee Six'];
-  const nominees: Nominee[] = names.map((n, i) => ({
-    id: uid(),
-    full_name: n,
-    department: 'Department to be confirmed',
-    photograph_url: null,
-    is_active: true,
-    display_order: i + 1,
-    created_at: ts,
-    updated_at: ts,
-  }));
+  // Two award categories: Best Dressed Male and Best Dressed Female.
+  const byCategory: { category: Category; names: string[]; counts: number[] }[] = [
+    {
+      category: 'male',
+      names: ['Male Nominee One', 'Male Nominee Two', 'Male Nominee Three', 'Male Nominee Four'],
+      counts: [38, 29, 21, 14],
+    },
+    {
+      category: 'female',
+      names: ['Female Nominee One', 'Female Nominee Two', 'Female Nominee Three', 'Female Nominee Four'],
+      counts: [44, 33, 26, 17],
+    },
+  ];
+  const nominees: Nominee[] = byCategory.flatMap((g) =>
+    g.names.map((n, i) => ({
+      id: uid(),
+      full_name: n,
+      department: 'Department to be confirmed',
+      category: g.category,
+      photograph_url: null,
+      is_active: true,
+      display_order: i + 1,
+      created_at: ts,
+      updated_at: ts,
+    })),
+  );
 
   // Rehearsal seed: a believable spread of demo votes so the leaderboard
   // behaviour (ranking, ties, bars) can be inspected. Clearly demo data.
-  const seedCounts = [42, 31, 27, 18, 12, 8];
+  const seedCounts = byCategory.flatMap((g) => g.counts);
   const votes: DemoVote[] = [];
   const codes: DemoCode[] = [];
   const demoRawCodes: string[] = [];

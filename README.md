@@ -6,10 +6,15 @@ Official QR-code voting platform for the **Best Dressed** competition at
 
 Built with React + TypeScript + Tailwind CSS, backed by **Supabase**
 (Postgres, Row Level Security, Auth, Storage, Realtime) with an atomic
-voting transaction. The design faithfully extends the event invitation:
-midnight emerald `#001B16`, deep forest `#003B2D`, antique gold `#B99A55`,
-warm ivory `#F1E8D8`, Cormorant Garamond + Montserrat, gold corner
-flourishes and the original Elektron wordmark.
+voting transaction. The competition awards **Best Dressed Male** and
+**Best Dressed Female** (separate nominee categories and leaderboards).
+The design extends the event invitation — midnight emerald `#001B16`,
+deep forest `#003B2D`, antique gold `#B99A55`, warm ivory `#F1E8D8` —
+through a contemporary studio lens: Sora display type with Fraunces
+italic accents, Manrope UI text, kinetic hero typography, a rotating
+badge, marquee strip, scroll reveals, tilt cards and a confetti moment
+on a successful vote. The official Elektron logo (extracted from the
+event artwork) is used throughout.
 
 ## Run it now (rehearsal mode)
 
