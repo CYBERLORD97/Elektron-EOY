@@ -87,7 +87,11 @@ export function Layout() {
 
       <footer className="border-t border-gold/20 bg-forest">
         <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:px-6">
-          <ElektronLogo variant="light" className="justify-center" />
+          <div className="flex justify-center">
+            <span className="inline-flex items-center rounded-full bg-[#F1E8D8] px-7 py-3.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+              <ElektronLogo variant="light" heightClass="h-11" />
+            </span>
+          </div>
           <FlourishDivider className="mx-auto mt-5 h-5 w-56 text-gold/70" />
           <p className="mt-4 font-display text-xl tracking-[0.18em] text-ivory/90">
             THE GRAND AFFAIR

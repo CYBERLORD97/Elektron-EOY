@@ -5,6 +5,7 @@ import { castVote, getActiveNominees, getResults, getSettings, subscribeLive } f
 import { isValidFullName, normalizeName } from '../lib/names';
 import type { EventSettings, Nominee } from '../lib/types';
 import { NomineePhoto } from './NomineePhoto';
+import { ElektronLogo } from './Logo';
 
 /**
  * Momentum Slider — adapted from the motionin.design "Momentum Slider"
@@ -587,6 +588,10 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       {/* ── Hero ── */}
       {showHero && (
         <div className="pointer-events-none relative z-[2] flex-shrink-0 px-4 pb-6 pt-24 text-center sm:px-6 md:pb-10 md:pt-32">
+          <div data-reveal className="mb-8 flex justify-center" style={{ opacity: 0 }}>
+            <ElektronLogo heightClass="h-16 md:h-20" />
+          </div>
+
           <h1
             data-reveal
             className="mx-auto mt-6 max-w-4xl font-display font-medium leading-[1.02] tracking-[-0.025em] text-black"
