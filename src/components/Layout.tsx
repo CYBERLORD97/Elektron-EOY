@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ElektronLogo } from './Logo';
-import { CornerFlourish, LacePattern } from './Ornaments';
+import { CornerFlourish, FlourishDivider, LacePattern } from './Ornaments';
 import { getSettings, subscribeLive } from '../lib/api';
 import { isDemoMode } from '../lib/supabase';
 import type { EventSettings } from '../lib/types';
@@ -86,41 +86,43 @@ export function Layout() {
       </main>
 
       <footer className="relative overflow-hidden border-t border-gold/25 bg-forest">
-        {/* gold illustrations rising from the bottom corners, like the invite */}
+        {/* gold damask rising from the bottom corners, like the invite */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-56 w-80"
+          className="pointer-events-none absolute bottom-0 left-0 h-80 w-[28rem] max-w-[72vw]"
           style={{
-            WebkitMaskImage: 'radial-gradient(ellipse 90% 100% at 0% 100%, black 25%, transparent 72%)',
-            maskImage: 'radial-gradient(ellipse 90% 100% at 0% 100%, black 25%, transparent 72%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 95% 100% at 0% 100%, black 30%, transparent 75%)',
+            maskImage: 'radial-gradient(ellipse 95% 100% at 0% 100%, black 30%, transparent 75%)',
           }}
         >
-          <LacePattern className="h-full w-full text-gold/[0.09]" />
+          <LacePattern className="h-full w-full text-gold/[0.11]" />
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 h-56 w-80"
+          className="pointer-events-none absolute bottom-0 right-0 h-80 w-[28rem] max-w-[72vw]"
           style={{
-            WebkitMaskImage: 'radial-gradient(ellipse 90% 100% at 100% 100%, black 25%, transparent 72%)',
-            maskImage: 'radial-gradient(ellipse 90% 100% at 100% 100%, black 25%, transparent 72%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 95% 100% at 100% 100%, black 30%, transparent 75%)',
+            maskImage: 'radial-gradient(ellipse 95% 100% at 100% 100%, black 30%, transparent 75%)',
           }}
         >
-          <LacePattern className="h-full w-full text-gold/[0.09]" />
+          <LacePattern className="h-full w-full text-gold/[0.11]" />
         </div>
-        <CornerFlourish flipY className="absolute bottom-4 left-4 h-24 w-24 text-gold/45" />
-        <CornerFlourish flipX flipY className="absolute bottom-4 right-4 h-24 w-24 text-gold/45" />
+        {/* diagonal gold bands sweeping up from the corners */}
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-80 w-[30rem] max-w-[78vw]">
+          <span className="absolute bottom-12 left-[-3rem] h-px w-[36rem] origin-bottom-left rotate-[-30deg] bg-gradient-to-r from-gold/60 via-gold/30 to-transparent" />
+          <span className="absolute bottom-7 left-[-3rem] h-px w-[36rem] origin-bottom-left rotate-[-30deg] bg-gradient-to-r from-gold/40 via-gold/20 to-transparent" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-80 w-[30rem] max-w-[78vw]">
+          <span className="absolute bottom-12 right-[-3rem] h-px w-[36rem] origin-bottom-right rotate-[30deg] bg-gradient-to-l from-gold/60 via-gold/30 to-transparent" />
+          <span className="absolute bottom-7 right-[-3rem] h-px w-[36rem] origin-bottom-right rotate-[30deg] bg-gradient-to-l from-gold/40 via-gold/20 to-transparent" />
+        </div>
+        <CornerFlourish flipY className="absolute bottom-2 left-2 h-28 w-28 text-gold/55" />
+        <CornerFlourish flipX flipY className="absolute bottom-2 right-2 h-28 w-28 text-gold/55" />
         <div className="relative mx-auto max-w-6xl px-4 py-14 text-center sm:px-6">
-          <div className="relative flex items-center justify-center">
-            <span
-              aria-hidden="true"
-              className="absolute left-1/2 top-1/2 h-px w-72 max-w-[80vw] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-gold/50 to-transparent"
-            />
-            <span className="relative bg-forest px-6">
-              <ElektronLogo variant="light" tone="white" heightClass="h-12 md:h-14" />
-            </span>
-          </div>
+          <ElektronLogo variant="light" tone="white" heightClass="h-12 md:h-14" />
+          <FlourishDivider className="mx-auto mt-7 h-6 w-72 max-w-[80vw] text-gold/80" />
           <p
-            className="mt-8 font-display text-2xl tracking-[0.22em]"
+            className="mt-6 font-display text-2xl tracking-[0.22em]"
             style={{
               backgroundImage: 'linear-gradient(180deg, #E8D5A4 0%, #C9A85E 45%, #A5853F 78%, #CBB276 100%)',
               WebkitBackgroundClip: 'text',

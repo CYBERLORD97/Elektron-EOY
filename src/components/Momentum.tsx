@@ -419,7 +419,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       tl.to(box, { left: d.left, top: d.top, width: d.width, height: d.height, duration: 0.55 }, 0);
       tl.to(
         imgWrap,
-        { width: mobile ? '100%' : '56%', height: mobile ? '48%' : '100%', duration: 0.55 },
+        { width: mobile ? '45%' : '56%', height: '100%', duration: 0.55 },
         0,
       );
       tl.to(content, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.35);
@@ -933,11 +933,11 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               className="absolute overflow-y-auto"
               style={
                 isMobileModal
-                  ? { top: '48%', left: 0, width: '100%', height: '52%', opacity: 0, backgroundColor: '#FFFFFF' }
+                  ? { left: '45%', top: 0, width: '55%', height: '100%', opacity: 0, backgroundColor: '#FFFFFF' }
                   : { left: '56%', top: 0, width: '44%', height: '100%', opacity: 0, backgroundColor: '#FFFFFF' }
               }
             >
-              <div className="p-6 md:p-10">
+              <div className="p-5 sm:p-6 md:p-10">
                 {voted ? (
                   <div className="pt-4 text-center">
                     <svg viewBox="0 0 96 96" className="mx-auto h-20 w-20" aria-hidden="true">
@@ -978,7 +978,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                     <h3
                       data-modal-reveal
                       className="mt-3 font-display font-medium leading-tight text-black"
-                      style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', ...fadeUpInit }}
+                      style={{ fontSize: 'clamp(1.5rem, 4vw, 2.8rem)', ...fadeUpInit }}
                     >
                       {activeNominee.full_name}
                     </h3>
@@ -1037,7 +1037,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                             }}
                             placeholder="Your full name"
                             autoComplete="name"
-                            className="w-52 rounded-full border border-black/15 bg-white px-5 py-2.5 text-[13px] text-black outline-none placeholder:text-black/35 focus:border-black"
+                            className="w-full max-w-[13rem] rounded-full border border-black/15 bg-white px-5 py-2.5 text-[13px] text-black outline-none placeholder:text-black/35 focus:border-black"
                           />
                           <button
                             type="submit"
