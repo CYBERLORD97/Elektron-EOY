@@ -133,8 +133,8 @@ export function NomineesTab() {
   }
 
   const inputCls =
-    'w-full border border-gold/30 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/30 focus:border-gold focus:outline-none';
-  const labelCls = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-goldlight';
+    'w-full border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-black/30 focus:border-gold focus:outline-none';
+  const labelCls = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]';
 
   return (
     <div>
@@ -146,17 +146,17 @@ export function NomineesTab() {
       </div>
 
       {saveError && !editing && (
-        <p role="alert" className="mb-5 border border-red-300/40 bg-red-950/60 px-4 py-3 text-[12px] text-red-100">
+        <p role="alert" className="mb-5 border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
           {saveError}
         </p>
       )}
 
-      {nominees === null && <p className="text-sm text-ivory/60">Loading nominees…</p>}
+      {nominees === null && <p className="text-sm text-black/60">Loading nominees…</p>}
 
       {nominees && nominees.length === 0 && (
-        <div className="border border-dashed border-gold/40 px-6 py-12 text-center">
-          <p className="font-display text-3xl text-ivory">No nominees yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ivory/60">
+        <div className="border border-dashed border-black/10 px-6 py-12 text-center">
+          <p className="font-display text-3xl text-black">No nominees yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-[13px] text-black/60">
             Add your first nominee and upload their photograph. They will appear in the public
             gallery as soon as they are active.
           </p>
@@ -164,17 +164,17 @@ export function NomineesTab() {
       )}
 
       {nominees && nominees.length > 0 && (
-        <ul className="divide-y divide-gold/15 border border-gold/25 bg-forest/30">
+        <ul className="divide-y divide-black/10 border border-black/10 bg-black/[0.04]">
           {nominees.map((n) => (
             <li key={n.id} className="flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5">
-              <div className="h-[72px] w-14 shrink-0 overflow-hidden border border-gold/25">
+              <div className="h-[72px] w-14 shrink-0 overflow-hidden border border-black/10">
                 <NomineePhoto nominee={n} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-xl text-ivory">{n.full_name}</p>
-                <p className="truncate text-[11px] tracking-[0.08em] text-ivory/55">
+                <p className="truncate font-display text-xl text-black">{n.full_name}</p>
+                <p className="truncate text-[11px] tracking-[0.08em] text-black/55">
                   {n.department ?? 'No department'} · Order {n.display_order} ·{' '}
-                  <span className={n.is_active ? 'text-goldlight' : 'text-ivory/40'}>
+                  <span className={n.is_active ? 'text-[#9A7B3F]' : 'text-black/40'}>
                     {n.is_active ? 'Active' : 'Inactive'}
                   </span>
                   {!n.photograph_url && ' · Photo pending'}
@@ -186,8 +186,8 @@ export function NomineesTab() {
                   onClick={() => toggleActive(n)}
                   className={`hidden border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors sm:block ${
                     n.is_active
-                      ? 'border-ivory/30 text-ivory/70 hover:border-ivory/60'
-                      : 'border-gold text-gold hover:bg-gold/10'
+                      ? 'border-black/15 text-black/70 hover:border-black/15'
+                      : 'border-black/10 text-[#9A7B3F] hover:bg-gold/10'
                   }`}
                   aria-label={n.is_active ? `Deactivate ${n.full_name}` : `Activate ${n.full_name}`}
                 >
@@ -196,14 +196,14 @@ export function NomineesTab() {
                 <button
                   type="button"
                   onClick={() => openEdit(n)}
-                  className="border border-gold/50 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-goldlight transition-colors hover:bg-gold/10"
+                  className="border border-black/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A7B3F] transition-colors hover:bg-gold/10"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => setToDelete(n)}
-                  className="border border-red-300/40 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-red-200 transition-colors hover:bg-red-900/40"
+                  className="border border-red-200 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-red-700 transition-colors hover:bg-red-50"
                   aria-label={`Remove ${n.full_name}`}
                 >
                   Remove
@@ -218,20 +218,20 @@ export function NomineesTab() {
       {editing && (
         <form
           onSubmit={handleSave}
-          className="mt-6 border border-gold/40 bg-forest/40 px-5 py-6 sm:px-7"
+          className="mt-6 border border-black/10 bg-black/[0.04] px-5 py-6 sm:px-7"
           aria-label={editing === 'new' ? 'Add nominee' : `Edit ${editing.full_name}`}
         >
-          <h3 className="font-display text-2xl text-ivory">
+          <h3 className="font-display text-2xl text-black">
             {editing === 'new' ? 'Add a nominee' : `Edit — ${editing.full_name}`}
           </h3>
 
           <div className="mt-5 grid gap-6 md:grid-cols-[180px_1fr]">
             <div>
-              <div className="aspect-[3/4] w-full overflow-hidden border border-gold/30 bg-midnight">
+              <div className="aspect-[3/4] w-full overflow-hidden border border-black/10 bg-white">
                 {photoPreview ? (
                   <img src={photoPreview} alt="Nominee photograph preview" className="h-full w-full object-cover object-top" />
                 ) : (
-                  <div className="flex h-full items-center justify-center px-3 text-center text-[10px] uppercase tracking-[0.24em] text-ivory/45">
+                  <div className="flex h-full items-center justify-center px-3 text-center text-[10px] uppercase tracking-[0.24em] text-black/45">
                     No photograph
                   </div>
                 )}
@@ -247,13 +247,13 @@ export function NomineesTab() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="mt-3 w-full border border-gold/50 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-goldlight hover:bg-gold/10"
+                className="mt-3 w-full border border-black/10 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10"
               >
                 {photoFile || (editing !== 'new' && editing.photograph_url) ? 'Replace photograph' : 'Upload photograph'}
               </button>
-              <p className="mt-2 text-[10px] leading-relaxed text-ivory/45">JPG, PNG or WebP · under {MAX_MB} MB. Portrait crops display best.</p>
+              <p className="mt-2 text-[10px] leading-relaxed text-black/45">JPG, PNG or WebP · under {MAX_MB} MB. Portrait crops display best.</p>
               {photoError && (
-                <p role="alert" className="mt-2 text-[11px] text-red-200">
+                <p role="alert" className="mt-2 text-[11px] text-red-700">
                   {photoError}
                 </p>
               )}
@@ -275,19 +275,19 @@ export function NomineesTab() {
                 </div>
                 <div>
                   <span className={labelCls}>Status</span>
-                  <label className="flex items-center gap-2.5 border border-gold/30 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory">
+                  <label className="flex items-center gap-2.5 border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black">
                     <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} className="h-4 w-4 accent-[#B99A55]" />
                     Active in gallery
                   </label>
                 </div>
               </div>
               {saveError && (
-                <p role="alert" className="border border-red-300/40 bg-red-950/60 px-4 py-3 text-[12px] text-red-100">
+                <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
                   {saveError}
                 </p>
               )}
               <div className="flex gap-3 pt-1">
-                <button type="button" onClick={() => setEditing(null)} disabled={saving} className="flex-1 border border-ivory/30 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory/80 hover:border-ivory/70">
+                <button type="button" onClick={() => setEditing(null)} disabled={saving} className="flex-1 border border-black/15 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/80 hover:border-black/15">
                   Cancel
                 </button>
                 <button type="submit" disabled={saving} className="btn-gold flex-1 px-4 py-3">

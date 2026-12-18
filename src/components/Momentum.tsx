@@ -364,7 +364,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
     const vhNow = window.innerHeight;
     const mobile = vwNow < 768;
     const width = Math.min(vwNow - 48, 896);
-    const height = mobile ? Math.min(vhNow - 32, vhNow * 0.88) : Math.min(vhNow - 64, 560);
+    const height = mobile ? Math.min(vhNow - 32, vhNow * 0.88) : Math.min(vhNow - 64, 640);
     return { mobile, width, height, left: (vwNow - width) / 2, top: (vhNow - height) / 2 };
   }, []);
 
@@ -418,7 +418,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       tl.to(box, { left: d.left, top: d.top, width: d.width, height: d.height, duration: 0.55 }, 0);
       tl.to(
         imgWrap,
-        { width: mobile ? '100%' : '48%', height: mobile ? '45%' : '100%', duration: 0.55 },
+        { width: mobile ? '100%' : '56%', height: mobile ? '48%' : '100%', duration: 0.55 },
         0,
       );
       tl.to(content, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.35);
@@ -919,7 +919,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   ref={imgRef}
                   src={activeNominee.photograph_url}
                   alt={`Photograph of ${activeNominee.full_name}`}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover" style={{ objectPosition: 'center 12%' }}
                 />
               ) : (
                 <div ref={imgRef as any} className="h-full w-full">
@@ -950,8 +950,8 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               className="absolute overflow-y-auto"
               style={
                 isMobileModal
-                  ? { top: '45%', left: 0, width: '100%', height: '55%', opacity: 0, backgroundColor: '#FFFFFF' }
-                  : { left: '48%', top: 0, width: '52%', height: '100%', opacity: 0, backgroundColor: '#FFFFFF' }
+                  ? { top: '48%', left: 0, width: '100%', height: '52%', opacity: 0, backgroundColor: '#FFFFFF' }
+                  : { left: '56%', top: 0, width: '44%', height: '100%', opacity: 0, backgroundColor: '#FFFFFF' }
               }
             >
               <div className="p-6 md:p-10">

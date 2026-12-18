@@ -53,17 +53,17 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
 
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
-      <div className="relative border border-gold/45 px-6 py-10 text-center sm:px-10">
+      <div className="relative border border-black/10 bg-white shadow-[0_20px_50px_rgba(60,50,30,0.08)] px-6 py-10 text-center sm:px-10">
         <FrameCorners />
-        <ElektronLogo className="justify-center" />
+        <ElektronLogo variant="dark" className="justify-center" />
         <p className="eyebrow mt-7">Private Access</p>
-        <h1 className="mt-3 font-display text-4xl tracking-[0.1em] text-ivory">ADMINISTRATOR</h1>
-        <FlourishDivider className="mx-auto mt-4 h-4 w-44 text-gold/80" />
-        <p className="mt-3 text-[12px] text-ivory/60">Sign in to manage nominees, the voter register and results.</p>
+        <h1 className="mt-3 font-display text-4xl tracking-[0.1em] text-black">ADMINISTRATOR</h1>
+        <FlourishDivider className="mx-auto mt-4 h-4 w-44 text-[#9A7B3F]" />
+        <p className="mt-3 text-[12px] text-black/60">Sign in to manage nominees, the voter register and results.</p>
 
         <form onSubmit={submit} className="mt-7 space-y-4 text-left">
           <div>
-            <label htmlFor="admin-email" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-goldlight">
+            <label htmlFor="admin-email" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">
               Email address
             </label>
             <input
@@ -78,7 +78,7 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
             />
           </div>
           <div>
-            <label htmlFor="admin-password" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-goldlight">
+            <label htmlFor="admin-password" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">
               Password
             </label>
             <input
@@ -92,7 +92,7 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
             />
           </div>
           {error && (
-            <p role="alert" className="border border-red-300/40 bg-red-950/60 px-4 py-3 text-center text-[12px] text-red-100">
+            <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-center text-[12px] text-red-700">
               {error}
             </p>
           )}
@@ -102,9 +102,9 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
         </form>
 
         {isDemoMode && (
-          <div className="mt-6 border border-dashed border-gold/50 px-4 py-3 text-left" role="status">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-goldlight">Rehearsal credentials</p>
-            <p className="mt-1 font-mono text-[12px] text-ivory/75">
+          <div className="mt-6 border border-dashed border-black/10 px-4 py-3 text-left" role="status">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9A7B3F]">Rehearsal credentials</p>
+            <p className="mt-1 font-mono text-[12px] text-black/75">
               {DEMO_ADMIN_EMAIL}
               <br />
               {DEMO_ADMIN_PASSWORD}
@@ -145,7 +145,7 @@ function QrTab() {
   return (
     <div>
       <SectionTitle eyebrow="For Table Cards & Signage" title="Event QR Code" />
-      <p className="max-w-2xl text-[13px] leading-relaxed text-ivory/65">
+      <p className="max-w-2xl text-[13px] leading-relaxed text-black/65">
         Guests scan this code with their phone camera — no account or app needed. It opens the
         landing page directly and stays valid throughout the evening, including after voting closes.
       </p>
@@ -153,7 +153,7 @@ function QrTab() {
       <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_auto]">
         <div className="space-y-4">
           <div>
-            <label htmlFor="qr-url" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-goldlight">
+            <label htmlFor="qr-url" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">
               Public website URL encoded in the QR code
             </label>
             <input
@@ -162,7 +162,7 @@ function QrTab() {
               onChange={(e) => setUrl(e.target.value)}
               className="input-luxe font-mono text-[13px]"
             />
-            <p className="mt-2 text-[11px] text-ivory/50">
+            <p className="mt-2 text-[11px] text-black/50">
               Use your permanent published URL (not a temporary preview link) before printing.
             </p>
           </div>
@@ -186,14 +186,14 @@ function QrTab() {
               {copied ? 'Copied ✓' : 'Copy URL'}
             </button>
           </div>
-          <ul className="list-disc space-y-1.5 pl-5 text-[12px] leading-relaxed text-ivory/60">
+          <ul className="list-disc space-y-1.5 pl-5 text-[12px] leading-relaxed text-black/60">
             <li>Print at a minimum of 4&nbsp;cm square; larger for stage screens and signage.</li>
             <li>Keep a quiet zone (blank margin) around the code — it is built into the download.</li>
             <li>Test on Android and iPhone before guests arrive.</li>
           </ul>
         </div>
 
-        <div className="mx-auto w-fit border border-gold/50 bg-ivory px-8 py-7 text-center shadow-luxe">
+        <div className="mx-auto w-fit border border-black/10 bg-ivory px-8 py-7 text-center shadow-[0_20px_50px_rgba(60,50,30,0.12)]">
           <ElektronLogo variant="dark" className="justify-center" />
           <p className="mt-3 font-display text-xl tracking-[0.14em] text-forest">THE GRAND AFFAIR</p>
           <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-forest/60">Best Dressed · Vote Here</p>
@@ -286,7 +286,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
 
   const tabCls = (t: Tab) =>
     `shrink-0 border-b-2 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${
-      tab === t ? 'border-gold text-gold' : 'border-transparent text-ivory/60 hover:text-ivory'
+      tab === t ? 'border-[#B99A55] text-[#9A7B3F]' : 'border-transparent text-black/55 hover:text-black'
     }`;
 
   return (
@@ -294,17 +294,17 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="eyebrow">The Grand Affair · Admin</p>
-          <h1 className="mt-1.5 font-display text-3xl tracking-[0.08em] text-ivory sm:text-4xl">Organiser Dashboard</h1>
+          <h1 className="mt-1.5 font-display text-3xl tracking-[0.08em] text-black sm:text-4xl">Organiser Dashboard</h1>
         </div>
         <div className="flex items-center gap-3">
-          <span className="hidden text-[11px] text-ivory/55 sm:block">{email}</span>
+          <span className="hidden text-[11px] text-black/55 sm:block">{email}</span>
           <button
             type="button"
             onClick={async () => {
               await adminSignOut();
               onSignOut();
             }}
-            className="border border-ivory/30 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/80 hover:border-ivory/70"
+            className="border border-black/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-black/80 hover:border-black/15"
           >
             Sign out
           </button>
@@ -312,7 +312,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       </div>
 
       {notice && (
-        <p role="status" className="mt-5 border border-gold/50 bg-gold/10 px-4 py-3 text-[12px] text-goldlight">
+        <p role="status" className="mt-5 border border-black/10 bg-gold/10 px-4 py-3 text-[12px] text-[#9A7B3F]">
           {notice}{' '}
           <button type="button" className="ml-2 underline underline-offset-4" onClick={() => setNotice(null)}>
             Dismiss
@@ -320,7 +320,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         </p>
       )}
 
-      <nav className="mt-7 flex gap-1 overflow-x-auto border-b border-gold/25" aria-label="Dashboard sections">
+      <nav className="mt-7 flex gap-1 overflow-x-auto border-b border-black/10" aria-label="Dashboard sections">
         {TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)} className={tabCls(t.id)} aria-current={tab === t.id}>
             {t.label}
@@ -337,15 +337,15 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <StatCard label="Votes received" value={totalVotes} />
               <StatCard label="Unique voter names" value={totalVotes} sub="one vote per name — enforced" />
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-4 border border-gold/30 bg-forest/40 px-5 py-5">
+            <div className="mt-6 flex flex-wrap items-center gap-4 border border-black/10 bg-black/[0.04] px-5 py-5">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-goldlight">Voting status</p>
-                <p className="mt-1 font-display text-2xl text-ivory">{open ? 'Voting is open' : 'Voting is closed'}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">Voting status</p>
+                <p className="mt-1 font-display text-2xl text-black">{open ? 'Voting is open' : 'Voting is closed'}</p>
               </div>
               {settings && <StatusPill status={settings.voting_status} />}
               <div className="ml-auto flex flex-wrap gap-2">
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-300/50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-200 hover:bg-red-900/40">
+                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-200 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-700 hover:bg-red-50">
                     Close Voting
                   </button>
                 ) : (
@@ -364,9 +364,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 ['2 · Open voting', 'Open voting when guests arrive — takes effect immediately everywhere.'],
                 ['3 · Close & celebrate', 'Close voting to freeze the final leaderboard, then export the results.'],
               ].map(([t, b]) => (
-                <div key={t} className="border border-gold/20 bg-forest/30 px-5 py-4">
-                  <p className="font-display text-xl text-goldlight">{t}</p>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-ivory/60">{b}</p>
+                <div key={t} className="border border-black/10 bg-black/[0.04] px-5 py-4">
+                  <p className="font-display text-xl text-[#9A7B3F]">{t}</p>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-black/60">{b}</p>
                 </div>
               ))}
             </div>
@@ -381,11 +381,11 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <div>
             <SectionTitle eyebrow="Live Operations" title="Controls & Results" />
 
-            <div className="border border-gold/30 bg-forest/40 px-5 py-5 sm:px-6">
+            <div className="border border-black/10 bg-black/[0.04] px-5 py-5 sm:px-6">
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex-1">
-                  <h3 className="font-display text-2xl text-ivory">Voting {open ? 'is open' : 'is closed'}</h3>
-                  <p className="mt-1 max-w-lg text-[12px] leading-relaxed text-ivory/60">
+                  <h3 className="font-display text-2xl text-black">Voting {open ? 'is open' : 'is closed'}</h3>
+                  <p className="mt-1 max-w-lg text-[12px] leading-relaxed text-black/60">
                     {open
                       ? 'Guests can cast votes right now. Closing voting takes effect immediately and freezes the final leaderboard.'
                       : 'Guests can browse nominees but cannot vote. Re-opening voting resumes submissions instantly.'}
@@ -393,7 +393,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 </div>
                 {settings && <StatusPill status={settings.voting_status} />}
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-300/50 bg-red-900/30 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-100 hover:bg-red-900/60">
+                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-200 bg-red-50 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-100">
                     Close Voting
                   </button>
                 ) : (
@@ -404,11 +404,11 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               </div>
             </div>
 
-            <h3 className="mt-9 font-display text-2xl tracking-[0.06em] text-ivory">Current standings</h3>
-            <div className="mt-3 overflow-x-auto border border-gold/25">
+            <h3 className="mt-9 font-display text-2xl tracking-[0.06em] text-black">Current standings</h3>
+            <div className="mt-3 overflow-x-auto border border-black/10">
               <table className="w-full min-w-[480px] text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-gold/25 bg-forest/60 text-[10px] uppercase tracking-[0.22em] text-goldlight">
+                  <tr className="border-b border-black/10 bg-black/[0.04] text-[10px] uppercase tracking-[0.22em] text-[#9A7B3F]">
                     <th className="px-4 py-3 font-semibold">#</th>
                     <th className="px-4 py-3 font-semibold">Nominee</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
@@ -417,13 +417,13 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 </thead>
                 <tbody>
                   {results.length === 0 && (
-                    <tr><td colSpan={4} className="px-4 py-6 text-ivory/60">No nominees yet.</td></tr>
+                    <tr><td colSpan={4} className="px-4 py-6 text-black/60">No nominees yet.</td></tr>
                   )}
                   {[...results]
                     .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order)
                     .map((r, i) => (
-                      <tr key={r.nominee_id} className="border-b border-gold/10 text-ivory/85">
-                        <td className="px-4 py-2.5 font-display text-lg text-goldlight">{i + 1}</td>
+                      <tr key={r.nominee_id} className="border-b border-black/10 text-black/85">
+                        <td className="px-4 py-2.5 font-display text-lg text-[#9A7B3F]">{i + 1}</td>
                         <td className="px-4 py-2.5 font-display text-lg">{r.full_name}</td>
                         <td className="px-4 py-2.5">{r.is_active ? 'Active' : 'Inactive'}</td>
                         <td className="px-4 py-2.5 text-right font-display text-lg">{r.votes}</td>
@@ -432,8 +432,8 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-[12px] text-ivory/55">
-              Total votes cast: <span className="font-semibold text-ivory">{totalVotes}</span>
+            <p className="mt-2 text-[12px] text-black/55">
+              Total votes cast: <span className="font-semibold text-black">{totalVotes}</span>
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -445,16 +445,16 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               </a>
             </div>
 
-            <div className="mt-10 border border-red-300/35 bg-red-950/30 px-5 py-6 sm:px-6">
-              <h3 className="font-display text-2xl text-red-100">Reset the competition</h3>
-              <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-red-100/70">
+            <div className="mt-10 border border-red-200 bg-red-50 px-5 py-6 sm:px-6">
+              <h3 className="font-display text-2xl text-red-700">Reset the competition</h3>
+              <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-red-700">
                 Deletes every vote and frees every voter name to vote again, ready for a fresh run.
                 This is permanent for all votes cast so far — it requires typing RESET to confirm.
               </p>
               <button
                 type="button"
                 onClick={() => { setResetText(''); setConfirmReset(true); }}
-                className="mt-4 border border-red-300/60 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-100 hover:bg-red-900/50"
+                className="mt-4 border border-red-200 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-50"
               >
                 Reset Competition…
               </button>
@@ -483,14 +483,14 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         onConfirm={handleReset}
         onCancel={() => setConfirmReset(false)}
       >
-        <label htmlFor="reset-confirm" className="mt-4 block text-[10px] font-semibold uppercase tracking-[0.26em] text-red-200">
+        <label htmlFor="reset-confirm" className="mt-4 block text-[10px] font-semibold uppercase tracking-[0.26em] text-red-700">
           Type RESET to confirm
         </label>
         <input
           id="reset-confirm"
           value={resetText}
           onChange={(e) => setResetText(e.target.value)}
-          className="mt-2 w-full border border-red-300/40 bg-midnight px-3.5 py-2.5 text-sm uppercase tracking-[0.3em] text-ivory focus:border-red-300 focus:outline-none"
+          className="mt-2 w-full border border-red-200 bg-white px-3.5 py-2.5 text-sm uppercase tracking-[0.3em] text-black focus:border-red-300 focus:outline-none"
           placeholder="RESET"
           autoComplete="off"
         />
@@ -517,7 +517,7 @@ export function Admin() {
   if (checking) {
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center" aria-busy="true">
-        <p className="text-[11px] uppercase tracking-[0.3em] text-ivory/50">Checking session…</p>
+        <p className="text-[11px] uppercase tracking-[0.3em] text-black/50">Checking session…</p>
       </div>
     );
   }

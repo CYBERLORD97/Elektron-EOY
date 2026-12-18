@@ -49,7 +49,7 @@ export function VotersTab() {
   return (
     <div>
       <SectionTitle eyebrow="One name · One vote" title="Voter Register" />
-      <p className="max-w-2xl text-[13px] leading-relaxed text-ivory/65">
+      <p className="max-w-2xl text-[13px] leading-relaxed text-black/65">
         Guests cast their vote by entering their full name. Once a name has voted it cannot vote
         again — the system rejects duplicates automatically. This register is visible to
         administrators only; names never appear on the public leaderboard.
@@ -62,7 +62,7 @@ export function VotersTab() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-5 border border-red-300/40 bg-red-950/60 px-4 py-3 text-[12px] text-red-100">
+        <p role="alert" className="mt-5 border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
           {error}
         </p>
       )}
@@ -75,23 +75,23 @@ export function VotersTab() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search a name…"
-            className="w-full border border-gold/30 bg-midnight/60 px-3.5 py-2 text-sm text-ivory placeholder:text-ivory/30 focus:border-gold focus:outline-none sm:w-64"
+            className="w-full border border-black/10 bg-white px-3.5 py-2 text-sm text-black placeholder:text-black/30 focus:border-gold focus:outline-none sm:w-64"
           />
         </div>
         <button
           type="button"
           onClick={exportRegister}
           disabled={!voters || voters.length === 0}
-          className="shrink-0 border border-gold/50 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-goldlight hover:bg-gold/10 disabled:opacity-40"
+          className="shrink-0 border border-black/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10 disabled:opacity-40"
         >
           Export register CSV
         </button>
       </div>
 
-      <div className="mt-4 overflow-x-auto border border-gold/25">
+      <div className="mt-4 overflow-x-auto border border-black/10">
         <table className="w-full min-w-[520px] text-left text-[12px]">
           <thead>
-            <tr className="border-b border-gold/25 bg-forest/60 text-[10px] uppercase tracking-[0.22em] text-goldlight">
+            <tr className="border-b border-black/10 bg-black/[0.04] text-[10px] uppercase tracking-[0.22em] text-[#9A7B3F]">
               <th className="px-4 py-3 font-semibold">Voter name</th>
               <th className="px-4 py-3 font-semibold">Voted for</th>
               <th className="px-4 py-3 font-semibold">Time</th>
@@ -99,18 +99,18 @@ export function VotersTab() {
           </thead>
           <tbody>
             {voters === null && (
-              <tr><td colSpan={3} className="px-4 py-6 text-ivory/60">Loading register…</td></tr>
+              <tr><td colSpan={3} className="px-4 py-6 text-black/60">Loading register…</td></tr>
             )}
             {voters !== null && filtered.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-ivory/60">
+                <td colSpan={3} className="px-4 py-6 text-black/60">
                   {search ? 'No voter names match your search.' : 'No votes recorded yet — the register fills as guests vote.'}
                 </td>
               </tr>
             )}
             {filtered.slice(0, 300).map((v) => (
-              <tr key={v.id} className="border-b border-gold/10 text-ivory/80">
-                <td className="px-4 py-2.5 font-semibold text-ivory">{v.voter_name}</td>
+              <tr key={v.id} className="border-b border-black/10 text-black/80">
+                <td className="px-4 py-2.5 font-semibold text-black">{v.voter_name}</td>
                 <td className="px-4 py-2.5">{v.nominee_name ?? '—'}</td>
                 <td className="px-4 py-2.5">{fmt(v.created_at)}</td>
               </tr>
@@ -119,11 +119,11 @@ export function VotersTab() {
         </table>
       </div>
       {filtered.length > 300 && (
-        <p className="mt-2 text-[11px] text-ivory/50">
+        <p className="mt-2 text-[11px] text-black/50">
           Showing the 300 most recent of {filtered.length} — export the CSV for the full register.
         </p>
       )}
-      <p className="mt-3 text-[11px] leading-relaxed text-ivory/45">
+      <p className="mt-3 text-[11px] leading-relaxed text-black/45">
         Duplicate protection is case- and spacing-insensitive: “Adaeze Okafor”, “adaeze okafor” and
         “Adaeze  Okafor” are treated as the same voter.
       </p>

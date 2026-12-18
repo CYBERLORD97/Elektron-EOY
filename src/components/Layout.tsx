@@ -59,7 +59,7 @@ export function Layout() {
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-midnight">
+    <div className="flex min-h-screen flex-col bg-[#FCFAF6]">
       <DemoBanner />
       <header className="sticky top-0 z-40 border-b border-black/10 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
@@ -85,21 +85,21 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-black/10 bg-white">
+      <footer className="border-t border-gold/20 bg-forest">
         <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:px-6">
-          <ElektronLogo variant="dark" className="justify-center" />
+          <ElektronLogo variant="light" className="justify-center" />
           <FlourishDivider className="mx-auto mt-5 h-5 w-56 text-gold/70" />
-          <p className="mt-4 font-display text-xl tracking-[0.18em] text-black/90">
+          <p className="mt-4 font-display text-xl tracking-[0.18em] text-ivory/90">
             THE GRAND AFFAIR
           </p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.34em] text-black/50">
+          <p className="mt-1 text-[10px] uppercase tracking-[0.34em] text-ivory/50">
             {settings?.event_tagline ?? 'An Evening of Excellence'}
           </p>
-          <p className="mt-4 text-[11px] tracking-[0.18em] text-black/45">
+          <p className="mt-4 text-[11px] tracking-[0.18em] text-ivory/45">
             {settings?.event_date ?? '21 December 2026'} · {settings?.event_venue ?? 'The Hall of Odin, Ikate, Elegushi'} · A
             Black Tie Event
           </p>
-          <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-black/35">
+          <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-ivory/35">
             Elektron End of Year Celebration — Best Dressed Competition
           </p>
         </div>

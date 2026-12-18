@@ -59,14 +59,15 @@ body {
 
 @layer components {
   .gold-text {
-    background: linear-gradient(180deg, #e8d5a4 0%, #c9a85e 45%, #a5853f 78%, #cbb276 100%);
+    background: linear-gradient(180deg, #B08D3E 0%, #8A6D2F 45%, #6F5522 78%, #96742F 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .eyebrow {
-    @apply text-[11px] font-medium uppercase tracking-[0.38em] text-gold;
+    @apply text-[11px] font-medium uppercase tracking-[0.38em];
+    color: #9A7B3F;
   }
 
   .btn-gold {
@@ -74,11 +75,11 @@ body {
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-3 border border-gold/60 px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.28em] text-ivory transition-all duration-300 hover:border-gold hover:bg-gold/10 active:scale-[0.99];
+    @apply inline-flex items-center justify-center gap-3 border border-gold/60 px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.28em] text-black transition-all duration-300 hover:border-gold hover:bg-gold/10 active:scale-[0.99];
   }
 
   .input-luxe {
-    @apply w-full border border-gold/30 bg-midnight/60 px-4 py-3 text-sm text-ivory placeholder:text-ivory/35 transition-colors focus:border-gold focus:outline-none;
+    @apply w-full border border-black/15 bg-white px-4 py-3 text-sm text-black placeholder:text-black/35 transition-colors focus:border-gold focus:outline-none;
   }
 }
 
