@@ -284,13 +284,11 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
   }
 
   function exportResults() {
-    const sorted = [...results].sort((a, b) =>
-      a.category === b.category ? b.votes - a.votes || a.display_order - b.display_order : a.category === 'male' ? -1 : 1,
-    );
+    const sorted = [...results].sort((a, b) => b.votes - a.votes || a.display_order - b.display_order);
     downloadCSV('grand-affair-final-results.csv', [
-      'rank,category,full_name,department,status,votes',
-      ...sorted.map((r, i) => [i + 1, r.category, esc(r.full_name), esc(r.department), r.is_active ? 'active' : 'inactive', r.votes].join(',')),
-      `total_votes,,,,,${totalVotes}`,
+      'rank,full_name,department,status,votes',
+      ...sorted.map((r, i) => [i + 1, esc(r.full_name), esc(r.department), r.is_active ? 'active' : 'inactive', r.votes].join(',')),
+      `total_votes,${totalVotes}`,
     ]);
   }
 

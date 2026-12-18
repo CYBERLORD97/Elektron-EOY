@@ -1,18 +1,5 @@
 export type VotingStatus = 'open' | 'closed';
 
-/** Best Dressed is awarded in two categories. */
-export type Category = 'male' | 'female';
-
-export const CATEGORY_LABELS: Record<Category, string> = {
-  male: 'Best Dressed — Male',
-  female: 'Best Dressed — Female',
-};
-
-export const CATEGORY_SHORT: Record<Category, string> = {
-  male: 'Male',
-  female: 'Female',
-};
-
 export interface EventSettings {
   id: string;
   event_name: string;
@@ -29,7 +16,6 @@ export interface Nominee {
   id: string;
   full_name: string;
   department: string | null;
-  category: Category;
   photograph_url: string | null;
   is_active: boolean;
   display_order: number;
@@ -41,7 +27,6 @@ export interface ResultRow {
   nominee_id: string;
   full_name: string;
   department: string | null;
-  category: Category;
   photograph_url: string | null;
   display_order: number;
   is_active: boolean;
