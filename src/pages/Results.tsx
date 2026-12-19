@@ -36,6 +36,63 @@ const CATEGORIES: { id: NomineeCategory; label: string }[] = [
   { id: 'male', label: 'Male' },
 ];
 
+
+function CrownIcon() {
+  return (
+    <svg viewBox="0 0 48 32" className="h-9 w-14 sm:h-11 sm:w-[4.5rem]" aria-hidden="true">
+      <path d="M4 26 L6.5 10 L16 18.5 L24 6 L32 18.5 L41.5 10 L44 26 Z" fill="#C9A961" stroke="#8A6D2F" strokeWidth="1.6" strokeLinejoin="round" />
+      <rect x="4" y="26" width="40" height="3.2" rx="1.6" fill="#8A6D2F" />
+      <circle cx="6.5" cy="8" r="2.4" fill="#C9A961" stroke="#8A6D2F" strokeWidth="1.2" />
+      <circle cx="24" cy="4" r="2.6" fill="#C9A961" stroke="#8A6D2F" strokeWidth="1.2" />
+      <circle cx="41.5" cy="8" r="2.4" fill="#C9A961" stroke="#8A6D2F" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+function WinnerCard({ r, catLabel, joint, votingOpen }: { r: RankedRow; catLabel: string; joint: boolean; votingOpen: boolean }) {
+  return (
+    <article
+      aria-label={`${r.full_name}, ${catLabel} category leader`}
+      className="relative overflow-hidden rounded-3xl border border-[#B99A55]/45 px-6 pb-7 pt-2 text-center shadow-[0_20px_50px_rgba(122,95,39,0.16)] backdrop-blur-md animate-fade-up"
+      style={{ backgroundImage: 'linear-gradient(165deg, rgba(247,238,211,0.95) 0%, rgba(185,154,85,0.18) 48%, rgba(255,255,255,0.65) 100%)' }}
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#B99A55]/20 blur-3xl" />
+      <div className="relative flex flex-col items-center">
+        <div className="relative z-10 translate-y-3">
+          <CrownIcon />
+        </div>
+        <div className="h-44 w-36 overflow-hidden rounded-2xl shadow-[0_14px_36px_rgba(60,50,30,0.18)] ring-2 ring-[#B99A55]/50 sm:h-52 sm:w-40">
+          <NomineePhoto nominee={r} />
+        </div>
+        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#8A6D2F]">
+          {joint ? 'Joint leader' : 'Leading'}
+        </p>
+        <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-black sm:text-4xl">{r.full_name}</h3>
+        <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-black/50">
+          {catLabel} category{r.department && r.department !== 'Department to be confirmed' ? `, ${r.department}` : ''}
+        </p>
+        <p className="mt-4 font-display text-5xl font-semibold leading-none text-[#8A6D2F]">{r.votes}</p>
+        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-black/50">
+          {r.votes === 1 ? 'vote' : 'votes'}
+        </p>
+        {r.share > 0 && (
+          <p className="mt-1 text-[11px] text-black/45">{r.share.toFixed(1)}% of the {catLabel.toLowerCase()} vote</p>
+        )}
+        {votingOpen ? (
+          <Link
+            to="/vote"
+            className="mt-5 inline-block rounded-full bg-black px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
+          >
+            Vote for {r.full_name.split(' ')[0]}
+          </Link>
+        ) : (
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export function Results() {
   const [rows, setRows] = useState<ResultRow[] | null>(null);
   const [settings, setSettings] = useState<EventSettings | null>(null);
@@ -158,6 +215,8 @@ export function Results() {
           const ranked = byCategory.get(cat.id) ?? [];
           const catTotal = ranked.reduce((a, r) => a + r.votes, 0);
           const leaderCount = ranked.filter((r) => r.isLeader).length;
+          const leaders = ranked.filter((r) => r.isLeader);
+          const rest = ranked.slice(leaders.length);
           return (
             <section key={cat.id} className="mt-14" aria-label={`${cat.label} leaderboard`}>
               <div className="flex items-baseline gap-4">
@@ -170,11 +229,19 @@ export function Results() {
                 </span>
               </div>
 
+              {leaders.length > 0 && (
+                <div className={`mt-5 grid gap-4 ${leaders.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                  {leaders.map((r) => (
+                    <WinnerCard key={r.nominee_id} r={r} catLabel={cat.label} joint={leaders.length > 1} votingOpen={settings?.voting_status === 'open'} />
+                  ))}
+                </div>
+              )}
+
               {ranked.length === 0 ? (
                 <p className="py-8 text-sm text-black/45">No nominees in this category yet.</p>
-              ) : (
+              ) : rest.length > 0 ? (
                 <ol className="mt-5 space-y-3" aria-label={`${cat.label} ranking`}>
-                  {ranked.map((r, i) => (
+                  {rest.map((r, i) => (
                     <li
                       key={r.nominee_id}
                       className={`animate-fade-up rounded-2xl border backdrop-blur-md transition-all duration-300 hover:border-[#B99A55]/40 hover:shadow-[0_18px_44px_rgba(60,50,30,0.12)] ${
@@ -262,7 +329,7 @@ export function Results() {
                     </li>
                   ))}
                 </ol>
-              )}
+              ) : null}
             </section>
           );
         })}
