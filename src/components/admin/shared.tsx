@@ -54,7 +54,8 @@ export type AdminIconName =
   | 'trophy'
   | 'check'
   | 'clock'
-  | 'external';
+  | 'external'
+  | 'arrow';
 
 export function AdminIcon({ name, className = 'h-5 w-5' }: { name: AdminIconName; className?: string }) {
   const common = {
@@ -94,6 +95,8 @@ export function AdminIcon({ name, className = 'h-5 w-5' }: { name: AdminIconName
       return <svg {...common}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
     case 'clock':
       return <svg {...common}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>;
+    case 'arrow':
+      return <svg {...common}><path d="M4 12h15m-6-6l6 6-6 6" /></svg>;
     case 'external':
       return <svg {...common}><path d="M9 5H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-3M14 4h6v6M20 4L11 13" /></svg>;
   }
@@ -113,15 +116,16 @@ export function StatCard({
   icon?: AdminIconName;
 }) {
   return (
-    <div className={`${adminPanelCls} p-5`}>
+    <div className="relative overflow-hidden rounded-3xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_2px_rgba(23,32,27,0.04),0_10px_30px_rgba(23,32,27,0.05)]">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-goldlight to-gold" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/45">{label}</p>
-          <p className="mt-2 truncate text-[28px] font-semibold leading-none tracking-tight text-neutral-900">{value}</p>
-          {sub && <p className="mt-2 text-xs leading-relaxed text-black/50">{sub}</p>}
+          <p className="mt-2 truncate font-display text-4xl leading-none text-neutral-900">{value}</p>
+          {sub && <p className="mt-2.5 text-xs leading-relaxed text-black/50">{sub}</p>}
         </div>
         {icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-[#8A6D2F]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest/[0.06] text-forest">
             <AdminIcon name={icon} className="h-5 w-5" />
           </span>
         )}
@@ -190,8 +194,8 @@ export function ConfirmModal({
 export function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A7B3F]">{eyebrow}</p>
-      <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-900">{title}</h2>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7B3F]">{eyebrow}</p>
+      <h2 className="mt-2 font-display text-3xl tracking-[0.02em] text-neutral-900 sm:text-4xl">{title}</h2>
     </div>
   );
 }

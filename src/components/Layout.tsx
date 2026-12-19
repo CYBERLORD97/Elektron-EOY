@@ -111,7 +111,7 @@ export function Layout() {
         </div>
         {marqueeNominees.length > 0 && (
           <div
-            className="footer-grain relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+            className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
             aria-label="Nominees"
           >
             <div className="flex w-max gap-5 pr-5 opacity-40 saturate-[0.55] animate-footer-marquee hover:[animation-play-state:paused]">
@@ -126,7 +126,7 @@ export function Layout() {
                   <figure key={`${n.id}-${i}`} className="w-28 shrink-0 sm:w-32" aria-hidden={i >= footerNominees.length || undefined}>
                     <div className="rounded-[4px] bg-gradient-to-b from-[#E8D5A4] via-gold to-[#8A6D2F] p-[3px] shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
                       <div className="rounded-[2px] bg-midnight p-1.5">
-                        <div className="aspect-[3/4] overflow-hidden bg-[#EFE7D8]">
+                        <div className="nominee-grain relative aspect-[3/4] overflow-hidden bg-[#EFE7D8]">
                           {n.photograph_url ? (
                             <img
                               src={n.photograph_url}
