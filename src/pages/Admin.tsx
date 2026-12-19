@@ -453,27 +453,6 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 </button>
               </div>
             </div>
-            {results.length > 0 && (
-              <div className="mt-8">
-                <h3 className="font-display text-2xl tracking-[0.06em] text-black">Nominees</h3>
-                <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
-                  {[...results]
-                    .sort((a, b) => a.display_order - b.display_order)
-                    .map((r) => (
-                      <div key={r.nominee_id} className="overflow-hidden border border-black/10 bg-black/[0.04]">
-                        <div className="aspect-[4/5] w-full overflow-hidden">
-                          <NomineePhoto nominee={r} />
-                        </div>
-                        <div className="px-3 py-2.5">
-                          <p className="truncate font-display text-base leading-tight text-black">{r.full_name}</p>
-                          <p className="mt-0.5 text-[11px] text-black/55">{r.category === 'male' ? 'Male category' : 'Female category'}</p>
-                          <p className="text-[11px] text-black/55">{r.votes} {r.votes === 1 ? 'vote' : 'votes'}</p>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
                 ['1. Prepare', 'Add nominees and photographs, then print the QR code. Guests vote with their names, so there is nothing to issue.'],
