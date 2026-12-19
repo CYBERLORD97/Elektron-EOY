@@ -159,8 +159,8 @@ function QrTab() {
         landing page directly and stays valid throughout the evening, including after voting closes.
       </p>
 
-      <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_auto]">
-        <div className="space-y-4">
+      <div className="mt-2 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="rounded-3xl bg-white shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)] space-y-5 p-6">
           <div>
             <label htmlFor="qr-url" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">
               Public website URL encoded in the QR code
@@ -169,7 +169,7 @@ function QrTab() {
               id="qr-url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className="input-luxe font-mono text-[13px]"
+              className="w-full rounded-xl border border-black/[0.08] bg-white px-3.5 py-2.5 font-mono text-[13px] text-black shadow-sm placeholder:text-black/30 focus:border-forest/40 focus:outline-none focus:ring-4 focus:ring-forest/5"
             />
             <p className="mt-2 text-[11px] text-black/50">
               Use your permanent published URL (not a temporary preview link) before printing.
@@ -177,7 +177,7 @@ function QrTab() {
           </div>
           <div className="flex flex-wrap gap-3">
             {qrDataUrl && (
-              <a href={qrDataUrl} download="grand-affair-qr-code.png" className="btn-gold px-5 py-3">
+              <a href={qrDataUrl} download="grand-affair-qr-code.png" className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-50">
                 Download QR PNG
               </a>
             )}
@@ -190,24 +190,24 @@ function QrTab() {
                   window.setTimeout(() => setCopied(false), 2000);
                 } catch {}
               }}
-              className="btn-outline px-5 py-3"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/[0.08] bg-white px-5 py-2.5 text-[13px] font-semibold text-black/70 shadow-sm transition hover:border-black/20 hover:text-black active:scale-[0.99]"
             >
-              {copied ? 'Copied ✓' : 'Copy URL'}
+              {copied ? 'Copied' : 'Copy URL'}
             </button>
           </div>
-          <ul className="list-disc space-y-1.5 pl-5 text-[12px] leading-relaxed text-black/60">
-            <li>Print at a minimum of 4&nbsp;cm square; larger for stage screens and signage.</li>
-            <li>Keep a quiet zone (blank margin) around the code. It is built into the download.</li>
-            <li>Test on Android and iPhone before guests arrive.</li>
+          <ul className="space-y-2.5 border-t border-black/[0.06] pt-5 text-[13px] leading-relaxed text-black/60">
+            <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9A7B3F]" />Print at a minimum of 4 cm square. Use a larger size for stage screens and signage.</li>
+            <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9A7B3F]" />Keep a clear margin around the code. It is built into the download.</li>
+            <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9A7B3F]" />Test on Android and iPhone before guests arrive.</li>
           </ul>
         </div>
 
-        <div className="mx-auto w-fit border border-black/10 bg-ivory px-8 py-7 text-center shadow-[0_20px_50px_rgba(60,50,30,0.12)]">
+        <div className="mx-auto w-full max-w-[340px] rounded-3xl bg-white shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)] bg-ivory px-8 py-8 text-center">
           <ElektronLogo variant="dark" className="justify-center" />
           <p className="mt-3 font-display text-xl tracking-[0.14em] text-forest">THE GRAND AFFAIR</p>
           <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-forest/60">Best Dressed Voting</p>
           {qrDataUrl ? (
-            <img src={qrDataUrl} alt={`QR code linking to ${url}`} className="mx-auto mt-4 h-56 w-56" />
+            <img src={qrDataUrl} alt={`QR code linking to ${url}`} className="mx-auto mt-4 h-56 w-56 rounded-xl" />
           ) : (
             <div className="mt-4 flex h-56 w-56 items-center justify-center text-forest/50">Enter a valid URL</div>
           )}
@@ -393,7 +393,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         </aside>
 
         {/* Main column */}
-        <section className="min-w-0 bg-[#FAF8F3]">
+        <section className="min-w-0 bg-[#F1F2F0]">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white px-5 py-4 sm:px-8">
             <div className="min-w-0">
               <h1 className="truncate text-lg font-semibold tracking-tight text-neutral-900">{activeTab.label}</h1>
@@ -427,27 +427,27 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <div>
             <SectionTitle eyebrow="At a Glance" title="Event Overview" />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-              <StatCard label="Nominees" value={nomineeCount} sub={`${activeCount} active in gallery`} />
-              <StatCard label="Votes received" value={totalVotes} />
-              <StatCard label="Unique voter names" value={totalVotes} sub="one vote per name, per category" />
+              <StatCard label="Nominees" value={nomineeCount} sub={`${activeCount} active in gallery`} icon="users" tone="mint" />
+              <StatCard label="Votes received" value={totalVotes} sub="Across both categories" icon="trophy" tone="lavender" />
+              <StatCard label="Unique voter names" value={totalVotes} sub="One vote per name, per category" icon="clipboard" tone="peach" />
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-4 border border-black/10 bg-black/[0.04] px-5 py-5">
+            <div className="mt-5 flex flex-wrap items-center gap-4 rounded-3xl bg-white shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)] p-6">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">Voting status</p>
-                <p className="mt-1 font-display text-2xl text-black">{open ? 'Voting is open' : 'Voting is closed'}</p>
+                <p className="mt-1 text-xl font-bold tracking-tight text-neutral-900">{open ? 'Voting is open' : 'Voting is closed'}</p>
               </div>
               {settings && <StatusPill status={settings.voting_status} />}
               <div className="ml-auto flex flex-wrap gap-2">
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-200 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-700 hover:bg-red-50">
-                    Close Voting
+                  <button type="button" onClick={() => setConfirmClose(true)} className="inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-100 active:scale-[0.99]">
+                    Close voting
                   </button>
                 ) : (
-                  <button type="button" disabled={busy} onClick={() => toggleVoting(true)} className="btn-gold px-5 py-2.5">
-                    Open Voting
+                  <button type="button" disabled={busy} onClick={() => toggleVoting(true)} className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-50">
+                    Open voting
                   </button>
                 )}
-                <button type="button" onClick={() => setTab('controls')} className="btn-outline px-5 py-2.5">
+                <button type="button" onClick={() => setTab('controls')} className="inline-flex items-center justify-center gap-2 rounded-full border border-black/[0.08] bg-white px-5 py-2.5 text-[13px] font-semibold text-black/70 shadow-sm transition hover:border-black/20 hover:text-black active:scale-[0.99]">
                   Results and controls
                 </button>
               </div>
@@ -458,9 +458,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 ['2. Open voting', 'Open voting when guests arrive. It takes effect immediately everywhere.'],
                 ['3. Close and celebrate', 'Close voting to freeze the final leaderboard, then export the results.'],
               ].map(([t, b]) => (
-                <div key={t} className="border border-black/10 bg-black/[0.04] px-5 py-4">
-                  <p className="font-display text-xl text-[#9A7B3F]">{t}</p>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-black/60">{b}</p>
+                <div key={t} className="rounded-3xl bg-white shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)] p-5">
+                  <p className="text-[13px] font-bold text-[#9A7B3F]">{t}</p>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-black/55">{b}</p>
                 </div>
               ))}
             </div>
@@ -475,10 +475,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <div>
             <SectionTitle eyebrow="Live Operations" title="Controls and Results" />
 
-            <div className="border border-black/10 bg-black/[0.04] px-5 py-5 sm:px-6">
+            <div className="rounded-3xl bg-white shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)] p-6">
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex-1">
-                  <h3 className="font-display text-2xl text-black">Voting {open ? 'is open' : 'is closed'}</h3>
+                  <h3 className="text-lg font-bold tracking-tight text-neutral-900">Voting {open ? 'is open' : 'is closed'}</h3>
                   <p className="mt-1 max-w-lg text-[12px] leading-relaxed text-black/60">
                     {open
                       ? 'Guests can cast votes right now. Closing voting takes effect immediately and freezes the final leaderboard.'
@@ -487,60 +487,77 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 </div>
                 {settings && <StatusPill status={settings.voting_status} />}
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-200 bg-red-50 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-100">
-                    Close Voting
+                  <button type="button" onClick={() => setConfirmClose(true)} className="inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-100 active:scale-[0.99]">
+                    Close voting
                   </button>
                 ) : (
-                  <button type="button" disabled={busy} onClick={() => toggleVoting(true)} className="btn-gold px-6 py-3">
-                    Open Voting
+                  <button type="button" disabled={busy} onClick={() => toggleVoting(true)} className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-50">
+                    Open voting
                   </button>
                 )}
               </div>
             </div>
 
-            <h3 className="mt-9 font-display text-2xl tracking-[0.06em] text-black">Current standings</h3>
-            <div className="mt-3 overflow-x-auto border border-black/10">
+            <h3 className="mt-8 text-base font-bold tracking-tight text-neutral-900">Current standings</h3>
+            <div className="mt-4 overflow-hidden rounded-3xl bg-white shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)]">
+              <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-black/10 bg-black/[0.04] text-[10px] uppercase tracking-[0.22em] text-[#9A7B3F]">
-                    <th className="px-4 py-3 font-semibold">#</th>
-                    <th className="px-4 py-3 font-semibold">Nominee</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 text-right font-semibold">Votes</th>
+                  <tr className="bg-[#F7F8F7] text-[11px] font-semibold uppercase tracking-[0.14em] text-black/40">
+                    <th className="px-5 py-3 font-semibold">Rank</th>
+                    <th className="px-5 py-3 font-semibold">Nominee</th>
+                    <th className="px-5 py-3 font-semibold">Status</th>
+                    <th className="px-5 py-3 text-right font-semibold">Votes</th>
                   </tr>
                 </thead>
                 <tbody>
                   {results.length === 0 && (
-                    <tr><td colSpan={4} className="px-4 py-6 text-black/60">No nominees yet.</td></tr>
+                    <tr><td colSpan={4} className="px-5 py-8 text-sm text-black/50">No nominees yet.</td></tr>
                   )}
                   {[...results]
                     .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order)
-                    .map((r, i) => (
-                      <tr key={r.nominee_id} className="border-b border-black/10 text-black/85">
-                        <td className="px-4 py-2.5 font-display text-lg text-[#9A7B3F]">{i + 1}</td>
-                        <td className="px-4 py-2.5 font-display text-lg">{r.full_name}</td>
-                        <td className="px-4 py-2.5">{r.is_active ? 'Active' : 'Inactive'}</td>
-                        <td className="px-4 py-2.5 text-right font-display text-lg">{r.votes}</td>
+                    .map((r, i) => {
+                      const initials = r.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
+                      return (
+                      <tr key={r.nominee_id} className="border-t border-black/[0.04] transition hover:bg-black/[0.015]">
+                        <td className="px-5 py-3.5 text-sm font-bold text-black/60">{i + 1}</td>
+                        <td className="px-5 py-3.5">
+                          <span className="flex items-center gap-3">
+                            {r.photograph_url ? (
+                              <img src={r.photograph_url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover object-top" />
+                            ) : (
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5EACC] text-[11px] font-bold text-[#9A7B3F]">{initials}</span>
+                            )}
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-semibold text-neutral-900">{r.full_name}</span>
+                              <span className="block text-xs text-black/45">{r.category === 'male' ? 'Male category' : 'Female category'}{r.department ? `, ${r.department}` : ''}</span>
+                            </span>
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5"><span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${r.is_active ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'}`}>{r.is_active ? 'Active' : 'Inactive'}</span></td>
+                        <td className="px-5 py-3.5 text-right text-sm font-bold tabular-nums text-neutral-900">{r.votes}</td>
                       </tr>
-                    ))}
+                      );
+                    })}
                 </tbody>
               </table>
+              </div>
             </div>
-            <p className="mt-2 text-[12px] text-black/55">
+            <p className="mt-3 text-[13px] text-black/50">
               Total votes cast: <span className="font-semibold text-black">{totalVotes}</span>
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" onClick={exportResults} className="btn-gold px-6 py-3">
-                Export Results CSV
+              <button type="button" onClick={exportResults} className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-50">
+                Export results CSV
               </button>
-              <a href="/results" target="_blank" rel="noreferrer" className="btn-outline px-6 py-3">
-                Open Public Leaderboard
+              <a href="/results" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-black/[0.08] bg-white px-5 py-2.5 text-[13px] font-semibold text-black/70 shadow-sm transition hover:border-black/20 hover:text-black active:scale-[0.99]">
+                Open public leaderboard
               </a>
             </div>
 
-            <div className="mt-10 border border-red-200 bg-red-50 px-5 py-6 sm:px-6">
-              <h3 className="font-display text-2xl text-red-700">Reset the competition</h3>
+            <div className="mt-8 rounded-3xl border border-red-100 bg-red-50/70 p-6">
+              <h3 className="text-base font-bold tracking-tight text-red-700">Reset the competition</h3>
               <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-red-700">
                 Deletes every vote and frees every voter name to vote again, ready for a fresh run.
                 This is permanent for all votes cast so far, and it requires typing RESET to confirm.
@@ -548,9 +565,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <button
                 type="button"
                 onClick={() => { setResetText(''); setConfirmReset(true); }}
-                className="mt-4 border border-red-200 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-50"
+                className="mt-4 inline-flex items-center justify-center rounded-full border border-red-200 bg-white px-5 py-2.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-100 active:scale-[0.99]"
               >
-                Reset Competition…
+                Reset competition
               </button>
             </div>
           </div>
@@ -561,7 +578,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         open={confirmClose}
         title="Close voting?"
         body="Voting will close immediately for every guest. The current leaderboard becomes the final result, and no further votes can be cast unless you re-open voting."
-        confirmLabel="Close Voting"
+        confirmLabel="Close voting"
         danger
         busy={busy}
         onConfirm={() => toggleVoting(false)}

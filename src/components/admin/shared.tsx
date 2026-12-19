@@ -100,16 +100,35 @@ export function StatCard({
   label,
   value,
   sub,
+  icon,
+  tone = 'mint',
 }: {
   label: string;
   value: string | number;
   sub?: string;
+  icon?: AdminIconName;
+  tone?: 'mint' | 'lavender' | 'peach' | 'gold';
 }) {
+  const tones: Record<string, string> = {
+    mint: 'bg-[#D9F5E5] text-[#15945B]',
+    lavender: 'bg-[#E4E0FA] text-[#6D5BD0]',
+    peach: 'bg-[#FFE8D1] text-[#D97B29]',
+    gold: 'bg-[#F5EACC] text-[#9A7B3F]',
+  };
   return (
-    <div className="border border-black/10 bg-black/[0.04] px-5 py-5">
-      <p className="font-display text-4xl text-black">{value}</p>
-      <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">{label}</p>
-      {sub && <p className="mt-1 text-[11px] text-black/50">{sub}</p>}
+    <div className="rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(16,24,20,0.05),0_12px_32px_rgba(16,24,20,0.045)]">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-black/45">{label}</p>
+          <p className="mt-1.5 truncate text-[26px] font-bold leading-tight tracking-tight text-neutral-900">{value}</p>
+          {sub && <p className="mt-1 text-xs leading-relaxed text-black/45">{sub}</p>}
+        </div>
+        {icon && (
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tones[tone]}`}>
+            <AdminIcon name={icon} className="h-5 w-5" />
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -178,9 +197,9 @@ export function ConfirmModal({
 
 export function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <div className="mb-6">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-2 font-display text-3xl tracking-[0.06em] text-black sm:text-4xl">{title}</h2>
+    <div className="mb-5">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B3F]">{eyebrow}</p>
+      <h2 className="mt-1 text-[22px] font-bold tracking-tight text-neutral-900">{title}</h2>
     </div>
   );
 }
