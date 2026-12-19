@@ -10,8 +10,19 @@ const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.
  * flow can be rehearsed before go-live. The service-role key is never
  * used — or shipped — in frontend code.
  */
-export const supabase: SupabaseClient | null =
-  url && anonKey && !url.includes('YOUR-PROJECT') ? createClient(url, anonKey) : null;
+function makeClient(): SupabaseClient | null {
+  if (!url || !anonKey || url.includes('YOUR-PROJECT')) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return createClient(url, anonKey);
+  } catch {
+    console.warn('[Grand Affair] Ignoring invalid VITE_SUPABASE_URL — running in demo mode.');
+    return null;
+  }
+}
+
+export const supabase: SupabaseClient | null = makeClient();
 
 export const isDemoMode = supabase === null;
 

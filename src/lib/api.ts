@@ -84,12 +84,16 @@ export async function getResults(): Promise<ResultRow[]> {
     .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order);
 }
 
+let liveChannelSeq = 0;
+
 /** Subscribe to live changes (Supabase Realtime + poll fallback, or demo store). */
 export function subscribeLive(cb: () => void): () => void {
   if (supabase) {
     const sb = supabase;
+    // A fresh channel name per subscription: reusing a name after
+    // subscribe() makes supabase-js throw when adding listeners again.
     const channel = sb
-      .channel('grand-affair-live')
+      .channel(`grand-affair-live-${++liveChannelSeq}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'votes' }, cb)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'settings' }, cb)
       .subscribe();
