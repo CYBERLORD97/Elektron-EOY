@@ -104,36 +104,36 @@ export function VotersTab() {
           className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)] border border-white/25"
           style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', color: '#FFFFFF', backgroundImage: 'radial-gradient(ellipse 60% 40% at 80% 8%, rgba(185,154,85,.30), transparent 70%), radial-gradient(ellipse 55% 45% at 8% 92%, rgba(185,154,85,.16), transparent 70%), linear-gradient(180deg, #06402f 0%, #003B2D 48%, #00241b 100%)' } as CSSProperties}
         >
-          <p className="absolute left-[5%] top-[6.1%] z-[4] w-[90%] text-center font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))', textShadow: '0 1px 2px rgba(0,0,0,.30)' }}>Votes Cast</p>
-          <div className="absolute left-0 z-[5] flex w-full items-end justify-center" style={{ top: '48.2%', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))' }}>
+          <p className="absolute left-[5%] top-[13%] z-[4] w-[90%] text-center font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))', textShadow: '0 1px 2px rgba(0,0,0,.30)' }}>Votes Cast</p>
+          <div className="absolute left-0 z-[5] flex w-full items-end justify-center" style={{ top: '44%', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))' }}>
             <DotNumber value={String(stats.total)} style={{ width: '38%' }} />
           </div>
-          <p className="absolute left-[10%] top-[65.1%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>Total entries<br />recorded</p>
-          <button type="button" onClick={() => scrollToId('voter-register-table')} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(34px, calc(40 * var(--u)))', paddingLeft: 'max(14px, calc(18 * var(--u)))', paddingRight: 'max(14px, calc(18 * var(--u)))', fontSize: 'max(12px, calc(13.5 * var(--u)))', whiteSpace: 'nowrap' }}>View entries</button>
+          <p className="absolute left-[10%] top-[59%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>Total entries<br />recorded</p>
+          <button type="button" onClick={() => scrollToId('voter-register-table')} className="absolute left-1/2 top-[75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View entries</button>
         </div>
 
         <div
           className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)] border border-[#8a6d2f]/40"
           style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', animationDelay: '120ms', color: '#16281e', backgroundImage: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,244,214,.65), transparent 70%), radial-gradient(ellipse 60% 50% at 92% 102%, rgba(122,95,39,.35), transparent 70%), linear-gradient(164deg, #e3c98c 0%, #c9a961 38%, #a5853f 72%, #8a6d2f 100%)' } as CSSProperties}
         >
-          <p className="absolute left-[5%] top-[6.1%] z-[4] w-[90%] text-center font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Unique Voter<br />Names</p>
-          <div className="absolute left-0 z-[5] flex w-full items-end justify-center" style={{ top: '48.2%', filter: 'drop-shadow(0 1px 1px rgba(122,95,39,.35))' }}>
+          <p className="absolute left-[5%] top-[13%] z-[4] w-[90%] text-center font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Unique Voter<br />Names</p>
+          <div className="absolute left-0 z-[5] flex w-full items-end justify-center" style={{ top: '44%', filter: 'drop-shadow(0 1px 1px rgba(122,95,39,.35))' }}>
             <DotNumber value={String(stats.unique)} style={{ width: '38%' }} />
           </div>
-          <p className="absolute left-[10%] top-[65.1%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Duplicates blocked<br />automatically</p>
-          <button type="button" onClick={() => scrollToId('voter-matching-note')} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(34px, calc(40 * var(--u)))', paddingLeft: 'max(14px, calc(18 * var(--u)))', paddingRight: 'max(14px, calc(18 * var(--u)))', fontSize: 'max(12px, calc(13.5 * var(--u)))', whiteSpace: 'nowrap' }}>Matching note</button>
+          <p className="absolute left-[10%] top-[59%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Duplicates blocked<br />automatically</p>
+          <button type="button" onClick={() => scrollToId('voter-matching-note')} className="absolute left-1/2 top-[75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>Matching note</button>
         </div>
 
         <div
           className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)] border border-[#003B2D]/20"
           style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', animationDelay: '240ms', color: '#003B2D', backgroundImage: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,255,255,.95), transparent 70%), radial-gradient(ellipse 60% 50% at 92% 102%, rgba(185,154,85,.25), transparent 70%), linear-gradient(180deg, #fbf7ec 0%, #f3ead3 55%, #e9dcbc 100%)' } as CSSProperties}
         >
-          <p className="absolute left-[5%] top-[6.1%] z-[4] w-[90%] text-center font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Latest Vote</p>
-          <div className="absolute left-0 z-[5] flex w-full items-end justify-center" style={{ top: '49.2%' }}>
+          <p className="absolute left-[5%] top-[13%] z-[4] w-[90%] text-center font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Latest Vote</p>
+          <div className="absolute left-0 z-[5] flex w-full items-end justify-center" style={{ top: '44%' }}>
             <span className="whitespace-nowrap font-bold" style={{ fontSize: 'max(19px, calc(27 * var(--u)))', letterSpacing: '-0.02em' }}>{fmt(stats.latest)}</span>
           </div>
-          <p className="absolute left-[10%] top-[65.1%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Most recent<br />submission</p>
-          <button type="button" onClick={exportRegister} disabled={!voters || voters.length === 0} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55] disabled:opacity-60" style={{ height: 'max(34px, calc(40 * var(--u)))', paddingLeft: 'max(14px, calc(18 * var(--u)))', paddingRight: 'max(14px, calc(18 * var(--u)))', fontSize: 'max(12px, calc(13.5 * var(--u)))', whiteSpace: 'nowrap' }}>Export CSV</button>
+          <p className="absolute left-[10%] top-[59%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Most recent<br />submission</p>
+          <button type="button" onClick={exportRegister} disabled={!voters || voters.length === 0} className="absolute left-1/2 top-[75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55] disabled:opacity-60" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>Export CSV</button>
         </div>
       </div>
       {error && (
