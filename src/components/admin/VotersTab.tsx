@@ -122,7 +122,7 @@ export function VotersTab() {
           type="button"
           onClick={exportRegister}
           disabled={!voters || voters.length === 0}
-          className="shrink-0 border border-black/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10 disabled:opacity-40"
+          className="shrink-0 rounded-full border border-black/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10 disabled:opacity-40"
         >
           Export register CSV
         </button>

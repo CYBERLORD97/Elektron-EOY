@@ -196,6 +196,15 @@ body {
   background-size: 160px 160px;
 }
 
+/* rounded controls inside the admin area only */
+.admin-round .btn-gold,
+.admin-round .btn-outline {
+  border-radius: 999px;
+}
+.admin-round .input-luxe {
+  border-radius: 12px;
+}
+
 /* grain applied to nominee images in the footer strip only */
 .nominee-grain::after {
   content: '';

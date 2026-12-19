@@ -62,7 +62,7 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
+    <div className="admin-round mx-auto max-w-md px-4 py-14 sm:py-20">
       <div className="relative border border-black/10 bg-white shadow-[0_20px_50px_rgba(60,50,30,0.08)] px-6 py-10 text-center sm:px-10">
         <FrameCorners />
         <ElektronLogo variant="dark" className="justify-center" />
@@ -311,7 +311,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
     .join('');
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
+    <div className="admin-round mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <div className="overflow-hidden rounded-[24px] border border-black/[0.06] bg-white shadow-[0_24px_60px_rgba(23,32,27,0.10)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
         {/* Sidebar */}
         <aside className="flex flex-col bg-forest text-white">
@@ -478,7 +478,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               {settings && <StatusPill status={settings.voting_status} />}
               <div className="ml-auto flex flex-wrap gap-2">
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-200 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-700 hover:bg-red-50">
+                  <button type="button" onClick={() => setConfirmClose(true)} className="rounded-full border border-red-200 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-700 hover:bg-red-50">
                     Close Voting
                   </button>
                 ) : (
@@ -526,7 +526,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 </div>
                 {settings && <StatusPill status={settings.voting_status} />}
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="border border-red-200 bg-red-50 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-100">
+                  <button type="button" onClick={() => setConfirmClose(true)} className="rounded-full border border-red-200 bg-red-50 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-100">
                     Close Voting
                   </button>
                 ) : (
@@ -538,47 +538,69 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             </div>
 
             <h3 className="mt-9 font-display text-2xl tracking-[0.06em] text-black">Current standings</h3>
-            <div className="mt-3 overflow-x-auto border border-black/10">
-              <table className="w-full min-w-[480px] text-left text-[12px]">
-                <thead>
-                  <tr className="border-b border-black/10 bg-black/[0.04] text-[10px] uppercase tracking-[0.22em] text-[#9A7B3F]">
-                    <th className="px-4 py-3 font-semibold">#</th>
-                    <th className="px-4 py-3 font-semibold">Nominee</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 text-right font-semibold">Votes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.length === 0 && (
-                    <tr><td colSpan={4} className="px-4 py-6 text-black/60">No nominees yet.</td></tr>
-                  )}
-                  {[...results]
-                    .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order)
-                    .map((r, i) => (
-                      <tr key={r.nominee_id} className="border-b border-black/10 text-black/85">
-                        <td className="px-4 py-2.5 font-display text-lg text-[#9A7B3F]">{i + 1}</td>
-                        <td className="px-4 py-2.5">
-                          <span className="flex items-center gap-3">
-                            <span className="h-12 w-10 shrink-0 overflow-hidden border border-black/10">
-                              <NomineePhoto nominee={r} />
-                            </span>
-                            <span>
-                              <span className="block font-display text-lg leading-tight">{r.full_name}</span>
-                              <span className="block text-[11px] text-black/55">{r.category === 'male' ? 'Male category' : 'Female category'}{r.department ? `, ${r.department}` : ''}</span>
-                            </span>
+            <div className="relative mt-4">
+              <div aria-hidden="true" className="pointer-events-none absolute -left-10 top-6 h-48 w-48 rounded-full bg-[#B99A55]/20 blur-3xl" />
+              <div aria-hidden="true" className="pointer-events-none absolute -right-8 bottom-0 h-48 w-48 rounded-full bg-teal-300/20 blur-3xl" />
+              <div className="relative space-y-3">
+                {results.length === 0 && (
+                  <div className="rounded-3xl border border-dashed border-black/15 bg-white/40 px-5 py-8 text-center text-sm text-black/55 backdrop-blur-md">
+                    No nominees yet.
+                  </div>
+                )}
+                {[...results]
+                  .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order)
+                  .map((r, i) => {
+                    const leader = i === 0 && r.votes > 0;
+                    return (
+                      <div
+                        key={r.nominee_id}
+                        className={`flex items-center gap-4 rounded-3xl border px-4 py-3.5 shadow-[0_8px_30px_rgba(60,50,30,0.08)] backdrop-blur-md transition hover:bg-white/70 sm:px-5 ${
+                          leader
+                            ? 'border-[#B99A55]/45 bg-[#B99A55]/[0.14] shadow-[0_12px_36px_rgba(122,95,39,0.16)]'
+                            : 'border-white/60 bg-white/55'
+                        }`}
+                      >
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                            leader ? 'bg-[#B99A55] text-white' : 'bg-white/70 text-black/60'
+                          }`}
+                        >
+                          {i + 1}
+                        </span>
+                        <span className="h-[72px] w-14 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/60">
+                          <NomineePhoto nominee={r} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-display text-xl leading-tight text-neutral-900">{r.full_name}</span>
+                          <span className="mt-0.5 block truncate text-xs text-black/55">
+                            {r.category === 'male' ? 'Male category' : 'Female category'}
+                            {r.department ? `, ${r.department}` : ''}
                           </span>
-                        </td>
-                        <td className="px-4 py-2.5">{r.is_active ? 'Active' : 'Inactive'}</td>
-                        <td className="px-4 py-2.5 text-right font-display text-lg">{r.votes}</td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+                          <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${r.is_active ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-600'}`}>
+                              {r.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                            {leader && (
+                              <span className="inline-flex rounded-full bg-[#B99A55]/20 px-2.5 py-1 text-[11px] font-semibold text-[#7A5F27]">
+                                Leading
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block font-display text-2xl leading-none text-neutral-900">{r.votes}</span>
+                          <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-black/45">
+                            {r.votes === 1 ? 'vote' : 'votes'}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
-            <p className="mt-2 text-[12px] text-black/55">
+            <p className="mt-3 text-[12px] text-black/55">
               Total votes cast: <span className="font-semibold text-black">{totalVotes}</span>
             </p>
-
             <div className="mt-8 flex flex-wrap gap-3">
               <button type="button" onClick={exportResults} className="btn-gold px-6 py-3">
                 Export Results CSV
@@ -597,7 +619,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <button
                 type="button"
                 onClick={() => { setResetText(''); setConfirmReset(true); }}
-                className="mt-4 border border-red-200 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-50"
+                className="mt-4 rounded-full border border-red-200 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-50"
               >
                 Reset Competition…
               </button>

@@ -158,7 +158,7 @@ export function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="flex-1 border border-black/15 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/80 transition-colors hover:border-black/15"
+            className="flex-1 rounded-full border border-black/15 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/80 transition-colors hover:border-black/15"
           >
             Cancel
           </button>
@@ -166,7 +166,7 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className={`flex-1 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.22em] transition-opacity disabled:opacity-50 ${
+            className={`flex-1 rounded-full px-4 py-3 text-[11px] font-bold uppercase tracking-[0.22em] transition-opacity disabled:opacity-50 ${
               danger ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-gold text-midnight hover:bg-goldlight'
             }`}
           >

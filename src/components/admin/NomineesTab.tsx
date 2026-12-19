@@ -504,7 +504,7 @@ export function NomineesTab() {
                   <button
                     type="button"
                     onClick={() => openEdit(active)}
-                    className="flex h-12 w-full items-center justify-center gap-3 bg-neutral-900 px-5 text-[13px] font-medium text-white transition hover:-translate-y-0.5"
+                    className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-neutral-900 px-5 text-[13px] font-medium text-white transition hover:-translate-y-0.5"
                   >
                     Edit nominee
                     <svg width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6" /></svg>
@@ -513,7 +513,7 @@ export function NomineesTab() {
                     type="button"
                     onClick={() => toggleActive(active)}
                     aria-label={active.is_active ? `Deactivate ${active.full_name}` : `Activate ${active.full_name}`}
-                    className="h-12 w-full border border-black/15 bg-white px-5 text-[13px] font-medium text-neutral-900 transition hover:border-neutral-900"
+                    className="h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[13px] font-medium text-neutral-900 transition hover:border-neutral-900"
                   >
                     {active.is_active ? 'Deactivate nominee' : 'Activate nominee'}
                   </button>
@@ -521,7 +521,7 @@ export function NomineesTab() {
                     type="button"
                     onClick={() => setToDelete(active)}
                     aria-label={`Remove ${active.full_name}`}
-                    className="h-12 w-full border border-red-200 bg-white px-5 text-[13px] font-medium text-red-600 transition hover:bg-red-50"
+                    className="h-12 w-full rounded-full border border-red-200 bg-white px-5 text-[13px] font-medium text-red-600 transition hover:bg-red-50"
                   >
                     Remove nominee
                   </button>
@@ -566,7 +566,7 @@ export function NomineesTab() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="mt-3 w-full border border-black/10 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10"
+                className="mt-3 w-full rounded-full border border-black/10 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10"
               >
                 {photoFile || (editing !== 'new' && editing.photograph_url) ? 'Replace photograph' : 'Upload photograph'}
               </button>
@@ -613,7 +613,7 @@ export function NomineesTab() {
                 </p>
               )}
               <div className="flex gap-3 pt-1">
-                <button type="button" onClick={() => setEditing(null)} disabled={saving} className="flex-1 border border-black/15 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/80 hover:border-black/15">
+                <button type="button" onClick={() => setEditing(null)} disabled={saving} className="flex-1 rounded-full border border-black/15 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/80 hover:border-black/15">
                   Cancel
                 </button>
                 <button type="submit" disabled={saving} className="btn-gold flex-1 px-4 py-3">
