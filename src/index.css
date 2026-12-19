@@ -205,11 +205,21 @@ body {
   animation: footerMarquee 42s linear infinite;
 }
 
+@keyframes runwayFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.animate-runway-fill {
+  animation: runwayFill 5s linear forwards;
+  transform-origin: left;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-bloom,
   .animate-float-up,
   .animate-drift,
-  .animate-footer-marquee {
+  .animate-footer-marquee,
+  .animate-runway-fill {
     animation: none;
   }
 }
