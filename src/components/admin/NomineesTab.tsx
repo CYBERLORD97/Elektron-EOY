@@ -8,7 +8,16 @@ import {
 } from '../../lib/api';
 import type { Nominee, NomineeCategory } from '../../lib/types';
 import { NomineePhoto } from '../NomineePhoto';
-import { ConfirmModal, SectionTitle } from './shared';
+import {
+  AdminIcon,
+  ConfirmModal,
+  SectionTitle,
+  adminGhostBtn,
+  adminInputCls,
+  adminLabelCls,
+  adminPanelCls,
+  adminPrimaryBtn,
+} from './shared';
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_MB = 10;
@@ -71,7 +80,7 @@ export function NomineesTab() {
       return;
     }
     if (file.size > MAX_MB * 1024 * 1024) {
-      setPhotoError(`Photograph is too large — please keep it under ${MAX_MB} MB.`);
+      setPhotoError(`Photograph is too large. Please keep it under ${MAX_MB} MB.`);
       return;
     }
     setPhotoError(null);
@@ -82,7 +91,7 @@ export function NomineesTab() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!form.full_name.trim()) {
-      setSaveError('Please enter the nominee\u2019s full name.');
+      setSaveError('Please enter the nominee’s full name.');
       return;
     }
     setSaving(true);
@@ -136,78 +145,99 @@ export function NomineesTab() {
     }
   }
 
-  const inputCls =
-    'w-full border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-black/30 focus:border-gold focus:outline-none';
-  const labelCls = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]';
-
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionTitle eyebrow="Gallery" title="Nominees" />
-        <button type="button" onClick={openNew} className="btn-gold mb-6 px-5 py-2.5">
-          + Add Nominee
+        <button type="button" onClick={openNew} className={`${adminPrimaryBtn} mb-6`}>
+          <AdminIcon name="plus" className="h-4 w-4" />
+          Add nominee
         </button>
       </div>
 
       {saveError && !editing && (
-        <p role="alert" className="mb-5 border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
+        <p role="alert" className="mb-5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
           {saveError}
         </p>
       )}
 
-      {nominees === null && <p className="text-sm text-black/60">Loading nominees…</p>}
+      {nominees === null && (
+        <div className="flex items-center gap-3 text-sm text-black/55" aria-busy="true">
+          <span className="block h-5 w-5 animate-spin rounded-full border-2 border-black/10 border-t-gold" />
+          Loading nominees…
+        </div>
+      )}
 
       {nominees && nominees.length === 0 && (
-        <div className="border border-dashed border-black/10 px-6 py-12 text-center">
-          <p className="font-display text-3xl text-black">No nominees yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-black/60">
+        <div className={`${adminPanelCls} border-dashed px-6 py-14 text-center`}>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-[#8A6D2F]">
+            <AdminIcon name="users" className="h-6 w-6" />
+          </span>
+          <p className="mt-4 text-lg font-semibold tracking-tight text-neutral-900">No nominees yet</p>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-black/55">
             Add your first nominee and upload their photograph. They will appear in the public
             gallery as soon as they are active.
           </p>
+          <button type="button" onClick={openNew} className={`${adminPrimaryBtn} mt-5`}>
+            <AdminIcon name="plus" className="h-4 w-4" />
+            Add nominee
+          </button>
         </div>
       )}
 
       {nominees && nominees.length > 0 && (
-        <ul className="divide-y divide-black/10 border border-black/10 bg-black/[0.04]">
+        <ul className="space-y-3">
           {nominees.map((n) => (
-            <li key={n.id} className="flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5">
-              <div className="h-[72px] w-14 shrink-0 overflow-hidden border border-black/10">
-                <NomineePhoto nominee={n} />
+            <li
+              key={n.id}
+              className={`${adminPanelCls} flex flex-col gap-4 p-4 transition hover:shadow-[0_2px_4px_rgba(23,32,27,0.05),0_14px_36px_rgba(23,32,27,0.08)] sm:flex-row sm:items-center`}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
+                  <NomineePhoto nominee={n} />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold tracking-tight text-neutral-900">{n.full_name}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-semibold text-[#7A5F27]">
+                      {n.category === 'male' ? 'Male' : 'Female'}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                        n.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-black/[0.04] text-black/45'
+                      }`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${n.is_active ? 'bg-emerald-500' : 'bg-black/30'}`} />
+                      {n.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                    {!n.photograph_url && (
+                      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                        Photo pending
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 truncate text-xs text-black/50">
+                    {n.department ?? 'No department set'}
+                    <span className="text-black/35">. Order {n.display_order}</span>
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-xl text-black">{n.full_name}</p>
-                <p className="truncate text-[11px] tracking-[0.08em] text-black/55">
-                  {n.category === 'male' ? 'Male' : 'Female'} · {n.department ?? 'No department'} · Order {n.display_order} ·{' '}
-                  <span className={n.is_active ? 'text-[#9A7B3F]' : 'text-black/40'}>
-                    {n.is_active ? 'Active' : 'Inactive'}
-                  </span>
-                  {!n.photograph_url && ' · Photo pending'}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[80px] sm:pl-0">
                 <button
                   type="button"
                   onClick={() => toggleActive(n)}
-                  className={`hidden border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors sm:block ${
-                    n.is_active
-                      ? 'border-black/15 text-black/70 hover:border-black/15'
-                      : 'border-black/10 text-[#9A7B3F] hover:bg-gold/10'
-                  }`}
+                  className="rounded-lg px-3 py-2 text-xs font-semibold text-black/55 transition hover:bg-black/[0.04] hover:text-black"
                   aria-label={n.is_active ? `Deactivate ${n.full_name}` : `Activate ${n.full_name}`}
                 >
                   {n.is_active ? 'Deactivate' : 'Activate'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(n)}
-                  className="border border-black/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A7B3F] transition-colors hover:bg-gold/10"
-                >
+                <button type="button" onClick={() => openEdit(n)} className="inline-flex items-center justify-center rounded-lg border border-black/10 bg-white px-3.5 py-2 text-xs font-semibold text-black/75 shadow-sm transition hover:border-black/20 hover:text-black">
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => setToDelete(n)}
-                  className="border border-red-200 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-red-700 transition-colors hover:bg-red-50"
+                  className="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                   aria-label={`Remove ${n.full_name}`}
                 >
                   Remove
@@ -222,20 +252,26 @@ export function NomineesTab() {
       {editing && (
         <form
           onSubmit={handleSave}
-          className="mt-6 border border-black/10 bg-black/[0.04] px-5 py-6 sm:px-7"
+          className={`${adminPanelCls} mt-6 p-6 sm:p-7`}
           aria-label={editing === 'new' ? 'Add nominee' : `Edit ${editing.full_name}`}
         >
-          <h3 className="font-display text-2xl text-black">
-            {editing === 'new' ? 'Add a nominee' : `Edit — ${editing.full_name}`}
+          <h3 className="text-lg font-semibold tracking-tight text-neutral-900">
+            {editing === 'new' ? 'Add a nominee' : `Edit ${editing.full_name}`}
           </h3>
+          <p className="mt-1 text-sm text-black/55">
+            {editing === 'new'
+              ? 'The nominee will appear in the public gallery once saved as active.'
+              : 'Changes take effect as soon as you save.'}
+          </p>
 
-          <div className="mt-5 grid gap-6 md:grid-cols-[180px_1fr]">
+          <div className="mt-6 grid gap-6 md:grid-cols-[190px_minmax(0,1fr)]">
             <div>
-              <div className="aspect-[3/4] w-full overflow-hidden border border-black/10 bg-white">
+              <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl bg-black/[0.03] ring-1 ring-black/5">
                 {photoPreview ? (
                   <img src={photoPreview} alt="Nominee photograph preview" className="h-full w-full object-cover object-top" />
                 ) : (
-                  <div className="flex h-full items-center justify-center px-3 text-center text-[10px] uppercase tracking-[0.24em] text-black/45">
+                  <div className="flex h-full flex-col items-center justify-center gap-2 px-3 text-center text-xs font-medium text-black/40">
+                    <AdminIcon name="users" className="h-6 w-6" />
                     No photograph
                   </div>
                 )}
@@ -251,13 +287,15 @@ export function NomineesTab() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="mt-3 w-full border border-black/10 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10"
+                className="mt-3 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-semibold text-black/75 shadow-sm transition hover:border-gold hover:bg-gold/10"
               >
                 {photoFile || (editing !== 'new' && editing.photograph_url) ? 'Replace photograph' : 'Upload photograph'}
               </button>
-              <p className="mt-2 text-[10px] leading-relaxed text-black/45">JPG, PNG or WebP · under {MAX_MB} MB. Portrait crops display best.</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-black/45">
+                JPG, PNG or WebP. Keep it under {MAX_MB} MB. Portrait photos display best.
+              </p>
               {photoError && (
-                <p role="alert" className="mt-2 text-[11px] text-red-700">
+                <p role="alert" className="mt-2 text-xs font-medium text-red-700">
                   {photoError}
                 </p>
               )}
@@ -265,44 +303,44 @@ export function NomineesTab() {
 
             <div className="space-y-4">
               <div>
-                <label htmlFor="nom-name" className={labelCls}>Full name *</label>
-                <input id="nom-name" className={inputCls} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="e.g. Adaeze Okafor" required />
+                <label htmlFor="nom-name" className={adminLabelCls}>Full name *</label>
+                <input id="nom-name" className={adminInputCls} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="e.g. Adaeze Okafor" required />
               </div>
               <div>
-                <label htmlFor="nom-dept" className={labelCls}>Department / designation (optional)</label>
-                <input id="nom-dept" className={inputCls} value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="e.g. Commercial Banking" />
+                <label htmlFor="nom-dept" className={adminLabelCls}>Department or designation (optional)</label>
+                <input id="nom-dept" className={adminInputCls} value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="e.g. Commercial Banking" />
               </div>
               <div>
-                <label htmlFor="nom-category" className={labelCls}>Category *</label>
-                <select id="nom-category" className={inputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as NomineeCategory })}>
+                <label htmlFor="nom-category" className={adminLabelCls}>Category *</label>
+                <select id="nom-category" className={adminInputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as NomineeCategory })}>
                   <option value="female">Female</option>
                   <option value="male">Male</option>
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="nom-order" className={labelCls}>Display order</label>
-                  <input id="nom-order" type="number" min={1} className={inputCls} value={form.display_order} onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })} />
+                  <label htmlFor="nom-order" className={adminLabelCls}>Display order</label>
+                  <input id="nom-order" type="number" min={1} className={adminInputCls} value={form.display_order} onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })} />
                 </div>
                 <div>
-                  <span className={labelCls}>Status</span>
-                  <label className="flex items-center gap-2.5 border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black">
-                    <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} className="h-4 w-4 accent-[#B99A55]" />
+                  <span className={adminLabelCls}>Status</span>
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm text-black shadow-sm">
+                    <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} className="h-4 w-4 accent-[#003B2D]" />
                     Active in gallery
                   </label>
                 </div>
               </div>
               {saveError && (
-                <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-700">
+                <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {saveError}
                 </p>
               )}
               <div className="flex gap-3 pt-1">
-                <button type="button" onClick={() => setEditing(null)} disabled={saving} className="flex-1 border border-black/15 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/80 hover:border-black/15">
+                <button type="button" onClick={() => setEditing(null)} disabled={saving} className={`${adminGhostBtn} flex-1`}>
                   Cancel
                 </button>
-                <button type="submit" disabled={saving} className="btn-gold flex-1 px-4 py-3">
-                  {saving ? 'Saving…' : editing === 'new' ? 'Add Nominee' : 'Save Changes'}
+                <button type="submit" disabled={saving} className={`${adminPrimaryBtn} flex-1`}>
+                  {saving ? 'Saving…' : editing === 'new' ? 'Add nominee' : 'Save changes'}
                 </button>
               </div>
             </div>
