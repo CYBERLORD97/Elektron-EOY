@@ -514,7 +514,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           <div>
             <SectionTitle eyebrow="Live Operations" title="Controls and Results" />
 
-            <div className="border border-black/10 bg-black/[0.04] px-5 py-5 sm:px-6">
+            <div className="rounded-3xl bg-black/[0.04] px-5 py-5 sm:px-6">
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex-1">
                   <h3 className="font-display text-2xl text-black">Voting {open ? 'is open' : 'is closed'}</h3>
@@ -610,7 +610,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               </a>
             </div>
 
-            <div className="mt-10 border border-red-200 bg-red-50 px-5 py-6 sm:px-6">
+            <div className="mt-10 rounded-3xl bg-red-50 px-5 py-6 sm:px-6">
               <h3 className="font-display text-2xl text-red-700">Reset the competition</h3>
               <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-red-700">
                 Deletes every vote and frees every voter name to vote again, ready for a fresh run.
