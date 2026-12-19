@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { MomentumSlider } from '../components/Momentum';
-import { FlourishDivider } from '../components/Ornaments';
 
 export function Landing() {
   return (
@@ -19,8 +18,6 @@ export function Landing() {
         </div>
       </section>
 
-      <FlourishDivider />
-
       <section className="bg-[#9A520F] py-24" aria-label="How the People's Choice works">
         <div className="mx-auto max-w-5xl px-6">
           <p className="text-center text-[10px] uppercase tracking-[0.35em] text-white/75">
@@ -31,8 +28,8 @@ export function Landing() {
           </h2>
           <div className="mt-14 grid gap-10 text-center md:grid-cols-3">
             {[
-              ['01', 'Enter Your Name', 'Add your full name in the frosted pill above (or inside any portrait) — that name becomes your ballot.'],
-              ['02', 'Choose Your Favourite', 'Drag through the portraits, tap one to see it properly, then hit the vote button.'],
+              ['01', 'Enter Your Name', 'Add your full name in the section field above.'],
+              ['02', 'Choose Your Favourite', 'Scroll through the portraits, tap one to see it properly, then hit the vote button.'],
               ['03', 'Watch It Live', 'The leaderboard updates in real time. One name, one vote — results are final when voting closes.'],
             ].map(([num, title, body]) => (
               <div key={num} className="px-2">

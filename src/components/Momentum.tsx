@@ -847,9 +847,9 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   <h3 className="truncate font-display text-[1.2rem] font-medium leading-tight text-white md:text-[1.35rem]">
                     {n.full_name}
                   </h3>
-                  <p className="mt-0.5 truncate text-[11px] tracking-wide text-white/60">
-                    {n.department ?? 'Best Dressed Nominee'}
-                  </p>
+                  {n.department && n.department !== 'Department to be confirmed' && (
+                    <p className="mt-0.5 truncate text-[11px] tracking-wide text-white/60">{n.department}</p>
+                  )}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-display text-[1.8rem] font-medium leading-none text-white md:text-[2rem]" aria-label={`${votes} votes`}>
@@ -896,7 +896,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   ref={imgRef}
                   src={activeNominee.photograph_url}
                   alt={`Photograph of ${activeNominee.full_name}`}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-cover" style={{ objectPosition: 'center 12%' }}
                 />
               ) : (
                 <div ref={imgRef as any} className="h-full w-full">
@@ -960,7 +960,6 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                     <p data-modal-reveal className="mt-4 text-sm leading-relaxed text-black/60" style={fadeUpInit}>
                       One of this year's Best Dressed nominees. The Grand Affair is on 21 December 2026 at The Hall of Odin, Ikate, Elegushi — black tie, of course. Voting is quick: your full name, one vote, done.
                     </p>
-                    <div data-modal-reveal className="mt-6 h-px bg-black/10" style={fadeUpInit} aria-hidden="true" />
                     <p data-modal-reveal className="mt-6" style={fadeUpInit}>
                       <span className="font-display text-[1.6rem] font-medium text-black">
                         {votesMap.get(activeNominee.id) ?? 0}

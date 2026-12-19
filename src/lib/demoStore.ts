@@ -50,7 +50,7 @@ function seed(): DemoDB {
   const nominees: Nominee[] = names.map((n, i) => ({
     id: uid(),
     full_name: n,
-    department: 'Department to be confirmed',
+    department: '',
     photograph_url: `/mockups/nominee-${i + 1}.jpg`,
     is_active: true,
     display_order: i + 1,
@@ -91,6 +91,7 @@ export function getDB(): DemoDB {
       // Fill in mock-up portraits for nominees that have none yet (demo rehearsal imagery).
       cache.nominees.forEach((n, i) => {
         if (!n.photograph_url) n.photograph_url = `/mockups/nominee-${(i % 6) + 1}.jpg`;
+        if (n.department === 'Department to be confirmed') n.department = '';
       });
       return cache;
     }
