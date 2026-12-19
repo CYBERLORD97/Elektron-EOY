@@ -48,14 +48,16 @@ create table if not exists public.votes (
   id          uuid primary key default gen_random_uuid(),
   nominee_id  uuid not null references public.nominees(id) on delete cascade,
   voter_name  text not null,               -- display form, as entered (trimmed)
+  category    text not null default 'female' check (category in ('male', 'female')),
   created_at  timestamptz not null default now()
 );
 
--- One vote per NAME, enforced by the database itself. Normalised:
--- trimmed, internal whitespace collapsed, lowercased — so
--- 'Adaeze Okafor', 'adaeze okafor' and 'Adaeze  Okafor' collide.
-create unique index if not exists idx_votes_voter_name_unique
-  on public.votes (lower(regexp_replace(btrim(voter_name), '\s+', ' ', 'g')));
+-- One vote per NAME per CATEGORY (male/female), enforced by the database
+-- itself. Normalised: trimmed, internal whitespace collapsed, lowercased —
+-- so 'Adaeze Okafor', 'adaeze okafor' and 'Adaeze  Okafor' collide.
+drop index if exists public.idx_votes_voter_name_unique;
+create unique index if not exists idx_votes_voter_category_unique
+  on public.votes ((lower(regexp_replace(btrim(voter_name), '\s+', ' ', 'g'))), category);
 
 create table if not exists public.settings (
   id              uuid primary key default gen_random_uuid(),
@@ -166,8 +168,8 @@ create policy nominee_photos_admin_write on storage.objects
 -- ── cast_vote(): the ONLY way a vote is recorded. Fully atomic. ─────────────
 -- Validates the name (full name: first + surname), checks voting is open
 -- and the nominee is active, then inserts. The unique index on the
--- normalised name is the backstop: a name that has voted before can
--- never insert a second vote, even concurrently.
+-- normalised name + category is the backstop: a name can never insert
+-- a second vote in the same category, even concurrently.
 create or replace function public.cast_vote(p_voter_name text, p_nominee_id uuid)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -192,8 +194,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'NOMINEE_UNAVAILABLE');
   end if;
 
-  insert into public.votes (nominee_id, voter_name)
-  values (p_nominee_id, v_name);
+  insert into public.votes (nominee_id, voter_name, category)
+  values (p_nominee_id, v_name, v_nominee.category);
 
   return jsonb_build_object('ok', true);
 exception

@@ -48,7 +48,7 @@ export function VotersTab() {
 
   return (
     <div>
-      <SectionTitle eyebrow="One name · One vote" title="Voter Register" />
+      <SectionTitle eyebrow="One vote per category" title="Voter Register" />
       <p className="max-w-2xl text-[13px] leading-relaxed text-black/65">
         Guests cast their vote by entering their full name. Once a name has voted it cannot vote
         again — the system rejects duplicates automatically. This register is visible to

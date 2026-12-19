@@ -17,6 +17,7 @@ export interface DemoVote {
   nominee_id: string;
   voter_name: string; // display form, as entered (trimmed)
   voter_key: string; // normalised lowercase key — uniqueness enforced on this
+  category: NomineeCategory; // category the vote was cast in (one vote per category)
   created_at: string;
 }
 
@@ -73,6 +74,7 @@ function seed(): DemoDB {
         nominee_id: nom.id,
         voter_name: voter,
         voter_key: nameKey(voter),
+        category: nom.category,
         created_at: nowISO(),
       });
     }
@@ -94,6 +96,10 @@ export function getDB(): DemoDB {
         if (!n.photograph_url) n.photograph_url = `/mockups/nominee-${(i % 6) + 1}.jpg`;
         if (n.department === 'Department to be confirmed') n.department = '';
         if (!n.category) n.category = i % 2 === 0 ? 'female' : 'male';
+      });
+      const catByNominee = new Map(cache.nominees.map((n) => [n.id, n.category]));
+      cache.votes.forEach((v) => {
+        if (!v.category) v.category = catByNominee.get(v.nominee_id) ?? 'female';
       });
       return cache;
     }

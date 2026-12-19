@@ -335,7 +335,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               <StatCard label="Nominees" value={nomineeCount} sub={`${activeCount} active in gallery`} />
               <StatCard label="Votes received" value={totalVotes} />
-              <StatCard label="Unique voter names" value={totalVotes} sub="one vote per name — enforced" />
+              <StatCard label="Unique voter names" value={totalVotes} sub="one vote per category — enforced" />
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-4 border border-black/10 bg-black/[0.04] px-5 py-5">
               <div>

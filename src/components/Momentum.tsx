@@ -514,6 +514,16 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
     };
   }, [modalIndex, closeModal, goTo, modalDims]);
 
+  /* reveal the confirmation content once a vote lands */
+  useEffect(() => {
+    if (!voted || !boxRef.current) return;
+    gsap.fromTo(
+      boxRef.current.querySelectorAll('[data-modal-reveal]'),
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', stagger: 0.06 },
+    );
+  }, [voted]);
+
   /* ─────────────── voting ─────────────── */
   const activeSlide = modalIndex !== null ? slides[modalIndex] : undefined;
   const activeNominee = activeSlide?.nominee;
@@ -538,7 +548,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       const rs = await getResults().catch(() => []);
       setVotesMap(new Map(rs.map((r) => [r.nominee_id, r.votes])));
     } else if (res.error === 'NAME_ALREADY_USED') {
-      setVoteError('That name has voted already. One name, one vote — try another spelling, or have a word with an organiser if you think it is a mistake.');
+      setVoteError('That name has already voted in this category. One name gets one vote per category — try the other category, another spelling, or have a word with an organiser.');
     } else if (res.error === 'INVALID_NAME') {
       setVoteError('Please enter your full name — first name and surname.');
     } else if (res.error === 'VOTING_CLOSED') {
@@ -616,7 +626,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             className="mx-auto mt-5 max-w-lg text-sm leading-relaxed"
             style={{ color: 'rgba(0,0,0,0.62)', opacity: 0 }}
           >
-            Here are this year's Best Dressed nominees. Pop your name in the box, pick your favourite, done — <span className="font-semibold text-black">one name, one vote</span>. Drag through the portraits and tap one to vote.
+            Here are this year's Best Dressed nominees. Pop your name in the box, pick your favourite, done — <span className="font-semibold text-black">one vote per category</span>. Drag through the portraits and tap one to vote.
           </p>
 
           {/* frosted name pill */}
@@ -671,7 +681,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             {pillError ? (
               <span role="alert" className="font-semibold text-red-600 normal-case tracking-normal">{pillError}</span>
             ) : open ? (
-              <><span className="font-semibold text-black">One name · One vote</span> · Voting is live now</>
+              <><span className="font-semibold text-black">One vote per category</span> · Voting is live now</>
             ) : (
               <>Voting opens at the celebration · 21 · 12 · 2026</>
             )}
@@ -966,7 +976,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       Thanks for voting!
                     </h3>
                     <p data-modal-reveal className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      Your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. That name has voted now, so it can't vote again — one name, one vote.
+                      Your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. That name has voted in the {activeNominee.category} category now, so it can't vote again in this one — but it still gets one vote in the other category.
                     </p>
                     <div data-modal-reveal className="mt-7 flex flex-wrap justify-center gap-3" style={fadeUpInit}>
                       <Link
@@ -998,7 +1008,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       {activeNominee.full_name}
                     </h3>
                     <p data-modal-reveal className="mt-4 text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      One of this year's Best Dressed nominees. The Grand Affair is on 21 December 2026 at The Hall of Odin, Ikate, Elegushi — black tie, of course. Voting is quick: your full name, one vote, done.
+                      One of this year's Best Dressed nominees. The Grand Affair is on 21 December 2026 at The Hall of Odin, Ikate, Elegushi — black tie, of course. Voting is quick: your full name, one vote in each category, done.
                     </p>
                     <p data-modal-reveal className="mt-6" style={fadeUpInit}>
                       <span className="font-display text-[1.6rem] font-medium text-black">
@@ -1080,7 +1090,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                     </div>
 
                     <div data-modal-reveal className="mt-6 flex flex-wrap gap-2" style={fadeUpInit}>
-                      {["People's Choice", 'One name · One vote', 'Live results'].map((b) => (
+                      {["People's Choice", 'One vote per category', 'Live results'].map((b) => (
                         <span key={b} className="rounded-full border border-black/10 px-3 py-1 text-[10px] tracking-wide text-black/50">
                           {b}
                         </span>

@@ -136,7 +136,7 @@ export async function castVote(rawName: string, nomineeId: string): Promise<Cast
         result = { ok: false, error: 'INVALID_NAME' };
         return;
       }
-      if (db.votes.some((v) => v.voter_key === key)) {
+      if (db.votes.some((v) => v.voter_key === key && (v.category ?? nominee.category) === nominee.category)) {
         result = { ok: false, error: 'NAME_ALREADY_USED' };
         return;
       }
@@ -145,6 +145,7 @@ export async function castVote(rawName: string, nomineeId: string): Promise<Cast
         nominee_id: nomineeId,
         voter_name: displayName,
         voter_key: key,
+        category: nominee.category,
         created_at: demoHelpers.nowISO(),
       });
       result = { ok: true };

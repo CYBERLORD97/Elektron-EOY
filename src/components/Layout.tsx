@@ -14,8 +14,8 @@ export function StatusPill({
   const open = status === 'open';
   return (
     <span
-      className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] shadow-sm backdrop-blur-sm ${
-        open ? 'border-gold/60 bg-[#001B16]/95 text-goldlight' : 'border-white/25 bg-black/45 text-white/75'
+      className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] shadow-sm backdrop-blur-md ${
+        open ? 'border-white/30 bg-black/[0.35] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_2px_10px_rgba(0,27,22,0.20)]' : 'border-white/25 bg-black/[0.25] text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
       } ${className}`}
       aria-label={open ? 'Voting is open' : 'Voting is closed'}
     >

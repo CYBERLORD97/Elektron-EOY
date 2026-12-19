@@ -30,7 +30,7 @@ export function Landing() {
             {[
               ['01', 'Enter Your Name', 'Add your full name in the section field above.'],
               ['02', 'Choose Your Favourite', 'Scroll through the portraits, tap one to see it properly, then hit the vote button.'],
-              ['03', 'Watch It Live', 'The leaderboard updates in real time. One name, one vote — results are final when voting closes.'],
+              ['03', 'Watch It Live', 'The leaderboard updates in real time. One name gets one vote in each category — results are final when voting closes.'],
             ].map(([num, title, body]) => (
               <div key={num} className="px-2">
                 <p className="font-display text-2xl text-white/80">{num}</p>
