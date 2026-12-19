@@ -840,17 +840,6 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
               />
 
               {/* tag pill */}
-              <span
-                className="absolute left-[14px] top-[14px] rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-white"
-                style={{
-                  background: 'rgba(0,0,0,0.28)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255,255,255,0.18)',
-                }}
-              >
-                Nominee Nº {String(i % Math.max(1, nominees.length) + 1).padStart(2, '0')}
-              </span>
 
               {/* bottom content */}
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-5">
@@ -914,17 +903,6 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   <NomineePhoto nominee={activeNominee} />
                 </div>
               )}
-              <span
-                className="absolute left-[14px] top-[14px] rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-white"
-                style={{
-                  background: 'rgba(0,0,0,0.28)',
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255,255,255,0.18)',
-                }}
-              >
-                Nominee Nº {String(activeNominee.display_order).padStart(2, '0')}
-              </span>
             </div>
 
             {/* content side */}
@@ -972,9 +950,6 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   </div>
                 ) : (
                   <>
-                    <p data-modal-reveal className="text-[11px] uppercase tracking-[0.28em] text-black/40" style={fadeUpInit}>
-                      {activeNominee.department ?? 'Best Dressed Nominee'} · The Grand Affair
-                    </p>
                     <h3
                       data-modal-reveal
                       className="mt-3 font-display font-medium leading-tight text-black"
