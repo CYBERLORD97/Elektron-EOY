@@ -5,6 +5,7 @@ import type {
   CastVoteResult,
   EventSettings,
   Nominee,
+  NomineeCategory,
   ResultRow,
   VoterRecord,
 } from './types';
@@ -74,6 +75,7 @@ export async function getResults(): Promise<ResultRow[]> {
       nominee_id: n.id,
       full_name: n.full_name,
       department: n.department,
+      category: n.category,
       photograph_url: n.photograph_url,
       display_order: n.display_order,
       is_active: n.is_active,
@@ -215,6 +217,7 @@ async function uploadPhoto(file: File): Promise<string> {
 export interface NomineeInput {
   full_name: string;
   department: string | null;
+  category: NomineeCategory;
   display_order: number;
   is_active: boolean;
   photoFile?: File | null;
@@ -228,6 +231,7 @@ export async function createNominee(input: NomineeInput): Promise<Nominee> {
       .insert({
         full_name: input.full_name,
         department: input.department,
+        category: input.category,
         display_order: input.display_order,
         is_active: input.is_active,
         photograph_url,
@@ -244,6 +248,7 @@ export async function createNominee(input: NomineeInput): Promise<Nominee> {
       id: demoHelpers.uid(),
       full_name: input.full_name,
       department: input.department,
+      category: input.category,
       photograph_url,
       is_active: input.is_active,
       display_order: input.display_order,
@@ -261,6 +266,7 @@ export async function updateNominee(id: string, input: NomineeInput): Promise<No
     const patch: Record<string, unknown> = {
       full_name: input.full_name,
       department: input.department,
+      category: input.category,
       display_order: input.display_order,
       is_active: input.is_active,
       updated_at: new Date().toISOString(),
@@ -281,6 +287,7 @@ export async function updateNominee(id: string, input: NomineeInput): Promise<No
     if (!n) return;
     n.full_name = input.full_name;
     n.department = input.department;
+    n.category = input.category;
     n.display_order = input.display_order;
     n.is_active = input.is_active;
     if (photograph_url !== undefined) n.photograph_url = photograph_url;

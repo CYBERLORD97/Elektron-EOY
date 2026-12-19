@@ -36,6 +36,7 @@ create table if not exists public.nominees (
   id             uuid primary key default gen_random_uuid(),
   full_name      text not null,
   department     text,
+  category       text not null default 'female' check (category in ('male', 'female')),
   photograph_url text,
   is_active      boolean not null default true,
   display_order  int not null default 0,
@@ -209,17 +210,18 @@ returns table (
   nominee_id     uuid,
   full_name      text,
   department     text,
+  category       text,
   photograph_url text,
   display_order  int,
   is_active      boolean,
   votes          bigint
 )
 language sql security definer set search_path = public stable as $$
-  select n.id, n.full_name, n.department, n.photograph_url,
+  select n.id, n.full_name, n.department, n.category, n.photograph_url,
          n.display_order, n.is_active, count(v.id) as votes
     from public.nominees n
     left join public.votes v on v.nominee_id = n.id
-   group by n.id, n.full_name, n.department, n.photograph_url, n.display_order, n.is_active
+   group by n.id, n.full_name, n.department, n.category, n.photograph_url, n.display_order, n.is_active
    order by votes desc, n.display_order asc;
 $$;
 

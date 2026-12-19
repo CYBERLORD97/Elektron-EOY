@@ -1,5 +1,7 @@
 export type VotingStatus = 'open' | 'closed';
 
+export type NomineeCategory = 'male' | 'female';
+
 export interface EventSettings {
   id: string;
   event_name: string;
@@ -16,6 +18,7 @@ export interface Nominee {
   id: string;
   full_name: string;
   department: string | null;
+  category: NomineeCategory;
   photograph_url: string | null;
   is_active: boolean;
   display_order: number;
@@ -27,6 +30,7 @@ export interface ResultRow {
   nominee_id: string;
   full_name: string;
   department: string | null;
+  category: NomineeCategory;
   photograph_url: string | null;
   display_order: number;
   is_active: boolean;

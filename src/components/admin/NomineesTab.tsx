@@ -6,7 +6,7 @@ import {
   updateNominee,
   type NomineeInput,
 } from '../../lib/api';
-import type { Nominee } from '../../lib/types';
+import type { Nominee, NomineeCategory } from '../../lib/types';
 import { NomineePhoto } from '../NomineePhoto';
 import { ConfirmModal, SectionTitle } from './shared';
 
@@ -16,6 +16,7 @@ const MAX_MB = 10;
 interface FormState {
   full_name: string;
   department: string;
+  category: NomineeCategory;
   display_order: number;
   is_active: boolean;
 }
@@ -23,7 +24,7 @@ interface FormState {
 export function NomineesTab() {
   const [nominees, setNominees] = useState<Nominee[] | null>(null);
   const [editing, setEditing] = useState<Nominee | 'new' | null>(null);
-  const [form, setForm] = useState<FormState>({ full_name: '', department: '', display_order: 1, is_active: true });
+  const [form, setForm] = useState<FormState>({ full_name: '', department: '', category: 'female', display_order: 1, is_active: true });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function NomineesTab() {
 
   function openNew() {
     const next = (nominees?.length ?? 0) + 1;
-    setForm({ full_name: '', department: '', display_order: next, is_active: true });
+    setForm({ full_name: '', department: '', category: 'female', display_order: next, is_active: true });
     setPhotoFile(null);
     setPhotoPreview(null);
     setPhotoError(null);
@@ -52,6 +53,7 @@ export function NomineesTab() {
     setForm({
       full_name: n.full_name,
       department: n.department ?? '',
+      category: n.category ?? 'female',
       display_order: n.display_order,
       is_active: n.is_active,
     });
@@ -88,6 +90,7 @@ export function NomineesTab() {
     const input: NomineeInput = {
       full_name: form.full_name.trim(),
       department: form.department.trim() || null,
+      category: form.category,
       display_order: Number(form.display_order) || 1,
       is_active: form.is_active,
       photoFile,
@@ -123,6 +126,7 @@ export function NomineesTab() {
       await updateNominee(n.id, {
         full_name: n.full_name,
         department: n.department,
+        category: n.category,
         display_order: n.display_order,
         is_active: !n.is_active,
       });
@@ -173,7 +177,7 @@ export function NomineesTab() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-xl text-black">{n.full_name}</p>
                 <p className="truncate text-[11px] tracking-[0.08em] text-black/55">
-                  {n.department ?? 'No department'} · Order {n.display_order} ·{' '}
+                  {n.category === 'male' ? 'Male' : 'Female'} · {n.department ?? 'No department'} · Order {n.display_order} ·{' '}
                   <span className={n.is_active ? 'text-[#9A7B3F]' : 'text-black/40'}>
                     {n.is_active ? 'Active' : 'Inactive'}
                   </span>
@@ -267,6 +271,13 @@ export function NomineesTab() {
               <div>
                 <label htmlFor="nom-dept" className={labelCls}>Department / designation (optional)</label>
                 <input id="nom-dept" className={inputCls} value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="e.g. Commercial Banking" />
+              </div>
+              <div>
+                <label htmlFor="nom-category" className={labelCls}>Category *</label>
+                <select id="nom-category" className={inputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as NomineeCategory })}>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

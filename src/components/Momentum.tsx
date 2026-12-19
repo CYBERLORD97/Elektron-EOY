@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { castVote, getActiveNominees, getResults, getSettings, subscribeLive } from '../lib/api';
 import { isValidFullName, normalizeName } from '../lib/names';
-import type { EventSettings, Nominee } from '../lib/types';
+import type { EventSettings, Nominee, NomineeCategory } from '../lib/types';
 import { NomineePhoto } from './NomineePhoto';
 import { ElektronLogo } from './Logo';
 
@@ -76,6 +76,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
   const [settings, setSettings] = useState<EventSettings | null>(null);
   const [vw, setVw] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1200));
   const [savedName, setSavedName] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | NomineeCategory>('all');
   const [pillName, setPillName] = useState('');
   const [pillError, setPillError] = useState<string | null>(null);
   const cd = useCountdown();
@@ -120,10 +121,11 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
   const isMobile = vw < 768;
 
   const slides = useMemo<Slide[]>(() => {
-    const base = nominees.map((n, i) => ({ id: i, nominee: n }));
+    const pool = filter === 'all' ? nominees : nominees.filter((n) => n.category === filter);
+    const base = pool.map((n, i) => ({ id: i, nominee: n }));
     const dup = base.map((b, i) => ({ id: i + base.length, nominee: b.nominee }));
     return [...base, ...dup];
-  }, [nominees]);
+  }, [nominees, filter]);
 
   useEffect(() => {
     slidesRef.current = slides;
@@ -548,6 +550,14 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
     }
   }
 
+  function selectFilter(f: 'all' | NomineeCategory) {
+    setFilter(f);
+    scrollX.current = 0;
+    velocity.current = 0;
+    scrollTarget.current = null;
+    entranceStart.current = null;
+  }
+
   function savePillName() {
     const name = normalizeName(pillName);
     if (!isValidFullName(name)) {
@@ -729,6 +739,32 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
         </div>
       )}
 
+      {/* category filter */}
+      <div className="relative z-[2] flex items-center justify-center gap-2 px-4 pb-3 pt-2" role="tablist" aria-label="Nominee category">
+        {(
+          [
+            ['all', 'All nominees'],
+            ['female', 'Female'],
+            ['male', 'Male'],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={filter === value}
+            onClick={() => selectFilter(value)}
+            className={`rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] backdrop-blur-md transition-colors ${
+              filter === value
+                ? 'bg-black text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)]'
+                : 'border border-black/10 bg-white/60 text-black/55 hover:text-black'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* ── 3D Carousel ── */}
       <div
         ref={containerRef}
@@ -847,9 +883,13 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                   <h3 className="truncate font-display text-[1.2rem] font-medium leading-tight text-white md:text-[1.35rem]">
                     {n.full_name}
                   </h3>
-                  {n.department && n.department !== 'Department to be confirmed' && (
-                    <p className="mt-0.5 truncate text-[11px] tracking-wide text-white/60">{n.department}</p>
-                  )}
+                  <p className="mt-0.5 truncate text-[11px] tracking-wide text-white/60">
+                    {n.department && n.department !== 'Department to be confirmed'
+                      ? n.department
+                      : n.category === 'male'
+                        ? 'Male nominee'
+                        : 'Female nominee'}
+                  </p>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-display text-[1.8rem] font-medium leading-none text-white md:text-[2rem]" aria-label={`${votes} votes`}>
@@ -923,10 +963,10 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       <path d="M32 49l11 11 22-24" fill="none" stroke="#B99A55" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="48" strokeDashoffset="48" style={{ animation: 'drawCheck 0.55s ease 0.55s forwards' }} />
                     </svg>
                     <h3 data-modal-reveal className="mt-6 font-display text-3xl font-medium text-black" style={fadeUpInit}>
-                      Vote counted — thank you!
+                      Thanks for voting!
                     </h3>
                     <p data-modal-reveal className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      Nice one — your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. One name gets one vote, so you are all set.
+                      Your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. That name has voted now, so it can't vote again — one name, one vote.
                     </p>
                     <div data-modal-reveal className="mt-7 flex flex-wrap justify-center gap-3" style={fadeUpInit}>
                       <Link

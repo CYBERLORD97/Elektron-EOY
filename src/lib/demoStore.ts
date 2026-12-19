@@ -1,4 +1,4 @@
-import type { EventSettings, Nominee } from './types';
+import type { EventSettings, Nominee, NomineeCategory } from './types';
 import { nameKey } from './names';
 
 /**
@@ -51,6 +51,7 @@ function seed(): DemoDB {
     id: uid(),
     full_name: n,
     department: '',
+    category: (i % 2 === 0 ? 'female' : 'male') as NomineeCategory,
     photograph_url: `/mockups/nominee-${i + 1}.jpg`,
     is_active: true,
     display_order: i + 1,
@@ -92,6 +93,7 @@ export function getDB(): DemoDB {
       cache.nominees.forEach((n, i) => {
         if (!n.photograph_url) n.photograph_url = `/mockups/nominee-${(i % 6) + 1}.jpg`;
         if (n.department === 'Department to be confirmed') n.department = '';
+        if (!n.category) n.category = i % 2 === 0 ? 'female' : 'male';
       });
       return cache;
     }
