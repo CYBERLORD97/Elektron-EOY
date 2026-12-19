@@ -1,48 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { listVoters } from '../../lib/api';
 import type { VoterRecord } from '../../lib/types';
-import { downloadCSV, esc, SectionTitle } from './shared';
-
-const GLYPHS: Record<string, string[]> = {
-  '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
-  '1': ['010', '110', '010', '010', '010', '010', '111'],
-  '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
-  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
-  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
-  '5': ['11111', '10000', '10000', '11110', '00001', '00001', '11110'],
-  '6': ['01110', '10000', '10000', '11110', '10001', '10001', '01110'],
-  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
-  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
-  '9': ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
-  '.': ['0', '0', '0', '0', '0', '0', '1'],
-};
-
-/** LED dot-matrix number, circles on a 7-row bitmap grid. */
-function DotNumber({ value, style }: { value: string; style?: CSSProperties }) {
-  const pitchX = 5;
-  const pitchY = 4;
-  const r = 1.55;
-  const circles: React.ReactNode[] = [];
-  let x = 0;
-  value.split('').forEach((ch, ci) => {
-    const glyph = GLYPHS[ch] ?? GLYPHS['0'];
-    const w = glyph[0].length;
-    glyph.forEach((row, rowI) => {
-      row.split('').forEach((bit, col) => {
-        if (bit === '1') {
-          circles.push(<circle key={`${ci}-${x + col}-${rowI}`} cx={x + col * pitchX + 1.55} cy={rowI * pitchY + 1.55} r={r} />);
-        }
-      });
-    });
-    x += w * pitchX + pitchX;
-  });
-  const totalW = Math.max(x - pitchX, 1);
-  return (
-    <svg viewBox={`0 0 ${totalW} 28`} fill="currentColor" style={style} role="img" aria-label={value}>
-      {circles}
-    </svg>
-  );
-}
+import { DotNumber, downloadCSV, esc, SectionTitle } from './shared';
 
 /**
  * Admin-only voter register. Guests vote with their full name; this
