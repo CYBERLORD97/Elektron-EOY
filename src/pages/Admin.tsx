@@ -203,7 +203,7 @@ function QrTab() {
           </ul>
         </div>
 
-        <div className="mx-auto w-fit border border-black/10 bg-ivory px-8 py-7 text-center shadow-[0_20px_50px_rgba(60,50,30,0.12)]">
+        <div className="mx-auto w-fit rounded-3xl bg-ivory px-8 py-7 text-center shadow-[0_20px_50px_rgba(60,50,30,0.12)]">
           <ElektronLogo variant="dark" className="justify-center" />
           <p className="mt-3 font-display text-xl tracking-[0.14em] text-forest">THE GRAND AFFAIR</p>
           <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-forest/60">Best Dressed Voting</p>
@@ -429,7 +429,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             <SectionTitle eyebrow="At a Glance" title="Event Overview" />
             <div className="grid gap-4 sm:grid-cols-3">
               <div
-                className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)] border border-white/25"
+                className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)]"
                 style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', color: '#FFFFFF', backgroundImage: 'radial-gradient(ellipse 60% 40% at 80% 8%, rgba(185,154,85,.30), transparent 70%), radial-gradient(ellipse 55% 45% at 8% 92%, rgba(185,154,85,.16), transparent 70%), linear-gradient(180deg, #06402f 0%, #003B2D 48%, #00241b 100%)' } as CSSProperties}
               >
                 <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
@@ -443,7 +443,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               </div>
 
               <div
-                className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)] border border-[#8a6d2f]/40"
+                className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)]"
                 style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', animationDelay: '120ms', color: '#16281e', backgroundImage: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,244,214,.65), transparent 70%), radial-gradient(ellipse 60% 50% at 92% 102%, rgba(122,95,39,.35), transparent 70%), linear-gradient(164deg, #e3c98c 0%, #c9a961 38%, #a5853f 72%, #8a6d2f 100%)' } as CSSProperties}
               >
                 <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
@@ -457,7 +457,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               </div>
 
               <div
-                className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)] border border-[#003B2D]/20"
+                className="glass-grain glass-sheen animate-fade-up relative mx-auto aspect-[429/554] w-full max-w-[429px] overflow-hidden rounded-[20px] text-white shadow-[0_10px_30px_rgba(0,43,32,0.18),inset_0_1px_0_rgba(255,255,255,.35)]"
                 style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', animationDelay: '240ms', color: '#003B2D', backgroundImage: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,255,255,.95), transparent 70%), radial-gradient(ellipse 60% 50% at 92% 102%, rgba(185,154,85,.25), transparent 70%), linear-gradient(180deg, #fbf7ec 0%, #f3ead3 55%, #e9dcbc 100%)' } as CSSProperties}
               >
                 <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
@@ -470,7 +470,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 <button type="button" onClick={() => setTab('voters')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View register</button>
               </div>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-4 border border-black/10 bg-black/[0.04] px-5 py-5">
+            <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl bg-black/[0.04] px-5 py-5">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9A7B3F]">Voting status</p>
                 <p className="mt-1 font-display text-2xl text-black">{open ? 'Voting is open' : 'Voting is closed'}</p>
@@ -478,7 +478,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               {settings && <StatusPill status={settings.voting_status} />}
               <div className="ml-auto flex flex-wrap gap-2">
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="rounded-full border border-red-200 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-700 hover:bg-red-50">
+                  <button type="button" onClick={() => setConfirmClose(true)} className="rounded-full bg-white/60 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-700 hover:bg-red-50">
                     Close Voting
                   </button>
                 ) : (
@@ -486,7 +486,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                     Open Voting
                   </button>
                 )}
-                <button type="button" onClick={() => setTab('controls')} className="btn-outline px-5 py-2.5">
+                <button type="button" onClick={() => setTab('controls')} className="btn-outline border-0 bg-white/50 px-5 py-2.5">
                   Results and controls
                 </button>
               </div>
@@ -497,7 +497,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 ['2. Open voting', 'Open voting when guests arrive. It takes effect immediately everywhere.'],
                 ['3. Close and celebrate', 'Close voting to freeze the final leaderboard, then export the results.'],
               ].map(([t, b]) => (
-                <div key={t} className="border border-black/10 bg-black/[0.04] px-5 py-4">
+                <div key={t} className="rounded-2xl bg-black/[0.04] px-5 py-4">
                   <p className="font-display text-xl text-[#9A7B3F]">{t}</p>
                   <p className="mt-1.5 text-[12px] leading-relaxed text-black/60">{b}</p>
                 </div>
@@ -524,9 +524,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                       : 'Guests can browse nominees but cannot vote. Re-opening voting resumes submissions instantly.'}
                   </p>
                 </div>
-                {settings && <StatusPill status={settings.voting_status} />}
+                {settings && <StatusPill status={settings.voting_status} className="!border-0" />}
                 {open ? (
-                  <button type="button" onClick={() => setConfirmClose(true)} className="rounded-full border border-red-200 bg-red-50 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-100">
+                  <button type="button" onClick={() => setConfirmClose(true)} className="rounded-full bg-red-50 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-100">
                     Close Voting
                   </button>
                 ) : (
@@ -554,9 +554,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                     return (
                       <div
                         key={r.nominee_id}
-                        className={`flex items-center gap-4 rounded-3xl px-4 py-3.5 shadow-[0_8px_30px_rgba(60,50,30,0.08)] backdrop-blur-md transition hover:bg-white/70 sm:px-5 ${
+                        className={`flex items-center gap-4 rounded-3xl px-4 py-3.5 backdrop-blur-md transition hover:bg-white/70 sm:px-5 ${
                           leader
-                            ? 'bg-[#B99A55]/[0.14] shadow-[0_12px_36px_rgba(122,95,39,0.16)]'
+                            ? 'bg-[#B99A55]/[0.14]'
                             : 'bg-white/55'
                         }`}
                       >
@@ -605,7 +605,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <button type="button" onClick={exportResults} className="btn-gold px-6 py-3">
                 Export Results CSV
               </button>
-              <a href="/results" target="_blank" rel="noreferrer" className="btn-outline px-6 py-3">
+              <a href="/results" target="_blank" rel="noreferrer" className="btn-outline border-0 bg-white/50 px-6 py-3">
                 Open Public Leaderboard
               </a>
             </div>
@@ -619,7 +619,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <button
                 type="button"
                 onClick={() => { setResetText(''); setConfirmReset(true); }}
-                className="mt-4 rounded-full border border-red-200 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-50"
+                className="mt-4 rounded-full bg-white/60 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-red-700 hover:bg-red-50"
               >
                 Reset Competition…
               </button>

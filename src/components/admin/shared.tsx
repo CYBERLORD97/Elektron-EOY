@@ -34,7 +34,7 @@ export const adminDangerBtn =
   'inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-red-700 transition hover:bg-red-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50';
 
 export const adminPanelCls =
-  'rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(23,32,27,0.04),0_10px_30px_rgba(23,32,27,0.05)]';
+  'rounded-2xl bg-white shadow-[0_1px_2px_rgba(23,32,27,0.04),0_10px_30px_rgba(23,32,27,0.05)]';
 
 /* ── Icons (stroke, 24px grid) ───────────────────────────────────────── */
 
