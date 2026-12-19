@@ -109,7 +109,7 @@ export function VotersTab() {
             <DotNumber value={String(stats.total)} style={{ width: '38%' }} />
           </div>
           <p className="absolute left-[10%] top-[65.1%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>Total entries<br />recorded</p>
-          <button type="button" onClick={() => scrollToId('voter-register-table')} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full font-semibold shadow-[0_4px_14px_rgba(0,27,22,0.28)] transition hover:-translate-y-[2px] focus-visible:outline focus-visible:outline-[#B99A55] bg-white text-[#003B2D] hover:bg-[#F5EACC]" style={{ width: 'max(132px, calc(111 * var(--u)))', height: 'max(40px, calc(44 * var(--u)))', fontSize: 'max(13px, calc(14 * var(--u)))' }}>View entries</button>
+          <button type="button" onClick={() => scrollToId('voter-register-table')} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(34px, calc(40 * var(--u)))', paddingLeft: 'max(14px, calc(18 * var(--u)))', paddingRight: 'max(14px, calc(18 * var(--u)))', fontSize: 'max(12px, calc(13.5 * var(--u)))', whiteSpace: 'nowrap' }}>View entries</button>
         </div>
 
         <div
@@ -121,7 +121,7 @@ export function VotersTab() {
             <DotNumber value={String(stats.unique)} style={{ width: '38%' }} />
           </div>
           <p className="absolute left-[10%] top-[65.1%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Duplicates blocked<br />automatically</p>
-          <button type="button" onClick={() => scrollToId('voter-matching-note')} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full font-semibold shadow-[0_4px_14px_rgba(0,27,22,0.28)] transition hover:-translate-y-[2px] focus-visible:outline focus-visible:outline-[#B99A55] bg-[#003B2D] text-[#F5EACC] hover:bg-[#004c39]" style={{ width: 'max(132px, calc(111 * var(--u)))', height: 'max(40px, calc(44 * var(--u)))', fontSize: 'max(13px, calc(14 * var(--u)))' }}>Matching note</button>
+          <button type="button" onClick={() => scrollToId('voter-matching-note')} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(34px, calc(40 * var(--u)))', paddingLeft: 'max(14px, calc(18 * var(--u)))', paddingRight: 'max(14px, calc(18 * var(--u)))', fontSize: 'max(12px, calc(13.5 * var(--u)))', whiteSpace: 'nowrap' }}>Matching note</button>
         </div>
 
         <div
@@ -133,7 +133,7 @@ export function VotersTab() {
             <span className="whitespace-nowrap font-bold" style={{ fontSize: 'max(19px, calc(27 * var(--u)))', letterSpacing: '-0.02em' }}>{fmt(stats.latest)}</span>
           </div>
           <p className="absolute left-[10%] top-[65.1%] z-[5] w-[80%] text-center font-medium leading-[1.45] opacity-90" style={{ fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Most recent<br />submission</p>
-          <button type="button" onClick={exportRegister} disabled={!voters || voters.length === 0} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full font-semibold shadow-[0_4px_14px_rgba(0,27,22,0.28)] transition hover:-translate-y-[2px] focus-visible:outline focus-visible:outline-[#B99A55] bg-[#003B2D] text-[#F5EACC] hover:bg-[#004c39] disabled:opacity-60" style={{ width: 'max(132px, calc(111 * var(--u)))', height: 'max(40px, calc(44 * var(--u)))', fontSize: 'max(13px, calc(14 * var(--u)))' }}>Export CSV</button>
+          <button type="button" onClick={exportRegister} disabled={!voters || voters.length === 0} className="absolute left-1/2 top-[83.75%] z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55] disabled:opacity-60" style={{ height: 'max(34px, calc(40 * var(--u)))', paddingLeft: 'max(14px, calc(18 * var(--u)))', paddingRight: 'max(14px, calc(18 * var(--u)))', fontSize: 'max(12px, calc(13.5 * var(--u)))', whiteSpace: 'nowrap' }}>Export CSV</button>
         </div>
       </div>
       {error && (
