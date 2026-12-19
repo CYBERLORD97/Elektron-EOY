@@ -171,7 +171,7 @@ export function Results() {
                       </span>
                     )}
                   </p>
-                  {r.department && <p className="truncate text-[10px] uppercase tracking-[0.18em] text-black/45">{r.department}</p>}
+                  {r.department && r.department !== 'Department to be confirmed' && (<p className="truncate text-[10px] uppercase tracking-[0.18em] text-black/45">{r.department}</p>)}
                   <div
                     className="mt-2.5 h-[5px] w-full overflow-hidden rounded-full bg-black/[0.06]"
                     role="img"
