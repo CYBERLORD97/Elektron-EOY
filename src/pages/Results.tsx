@@ -41,6 +41,7 @@ export function Results() {
   const [settings, setSettings] = useState<EventSettings | null>(null);
   const [error, setError] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -182,13 +183,20 @@ export function Results() {
                   {ranked.map((r, i) => (
                     <li
                       key={r.nominee_id}
-                      className={`animate-fade-up flex items-center gap-4 rounded-2xl border px-4 py-4 backdrop-blur-md transition-shadow sm:px-5 ${
+                      className={`animate-fade-up rounded-2xl border backdrop-blur-md transition-all duration-300 hover:border-[#B99A55]/40 hover:shadow-[0_18px_44px_rgba(60,50,30,0.12)] ${
                         r.isLeader
                           ? 'border-[#B99A55]/40 bg-[#B99A55]/[0.10] shadow-[0_16px_40px_rgba(60,50,30,0.10)]'
                           : 'border-black/[0.06] bg-white/55 shadow-[0_8px_30px_rgba(60,50,30,0.06)]'
                       }`}
                       style={{ animationDelay: `${i * 60}ms` }}
                     >
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId((cur) => (cur === r.nominee_id ? null : r.nominee_id))}
+                        aria-expanded={expandedId === r.nominee_id}
+                        aria-controls={`lb-detail-${r.nominee_id}`}
+                        className="flex w-full cursor-pointer items-center gap-4 px-4 py-4 text-left sm:px-5"
+                      >
                       <span
                         className={`w-10 shrink-0 text-center font-display text-2xl leading-none ${
                           r.isLeader ? 'font-semibold text-[#8A6D2F]' : 'text-black/30'
@@ -231,6 +239,41 @@ export function Results() {
                           {r.votes === 1 ? 'vote' : 'votes'}
                           {catTotal > 0 && ` · ${r.share.toFixed(1)}%`}
                         </p>
+                      </div>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-black/35 transition-transform duration-300 ${expandedId === r.nominee_id ? 'rotate-180' : ''}`} aria-hidden="true">
+                        <polyline points="5 9 12 16 19 9" />
+                      </svg>
+                      </button>
+                      <div
+                        id={`lb-detail-${r.nominee_id}`}
+                        className={`grid transition-all duration-300 ease-out ${expandedId === r.nominee_id ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="mx-4 mb-4 flex flex-col gap-4 border-t border-black/[0.06] pt-4 sm:mx-5 sm:flex-row sm:items-center">
+                            <div className="h-28 w-24 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/[0.06]">
+                              <NomineePhoto nominee={r} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-black/40">
+                                {r.category === 'male' ? 'Male' : 'Female'} category
+                                {r.department && r.department !== 'Department to be confirmed' ? ` · ${r.department}` : ''}
+                              </p>
+                              <p className="mt-1.5 text-sm leading-relaxed text-black/60">
+                                One of this year's Best Dressed nominees at The Grand Affair. Tap below to cast your vote — one vote per category, per name.
+                              </p>
+                              {settings?.voting_status === 'open' ? (
+                                <Link
+                                  to="/vote"
+                                  className="mt-3 inline-block rounded-full bg-black px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
+                                >
+                                  Vote for {r.full_name.split(' ')[0]}
+                                </Link>
+                              ) : (
+                                <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </li>
                   ))}
