@@ -543,7 +543,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <div aria-hidden="true" className="pointer-events-none absolute -right-8 bottom-0 h-48 w-48 rounded-full bg-teal-300/20 blur-3xl" />
               <div className="relative space-y-3">
                 {results.length === 0 && (
-                  <div className="rounded-3xl border border-dashed border-black/15 bg-white/40 px-5 py-8 text-center text-sm text-black/55 backdrop-blur-md">
+                  <div className="rounded-3xl bg-white/40 px-5 py-8 text-center text-sm text-black/55 backdrop-blur-md">
                     No nominees yet.
                   </div>
                 )}
@@ -554,10 +554,10 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                     return (
                       <div
                         key={r.nominee_id}
-                        className={`flex items-center gap-4 rounded-3xl border px-4 py-3.5 shadow-[0_8px_30px_rgba(60,50,30,0.08)] backdrop-blur-md transition hover:bg-white/70 sm:px-5 ${
+                        className={`flex items-center gap-4 rounded-3xl px-4 py-3.5 shadow-[0_8px_30px_rgba(60,50,30,0.08)] backdrop-blur-md transition hover:bg-white/70 sm:px-5 ${
                           leader
-                            ? 'border-[#B99A55]/45 bg-[#B99A55]/[0.14] shadow-[0_12px_36px_rgba(122,95,39,0.16)]'
-                            : 'border-white/60 bg-white/55'
+                            ? 'bg-[#B99A55]/[0.14] shadow-[0_12px_36px_rgba(122,95,39,0.16)]'
+                            : 'bg-white/55'
                         }`}
                       >
                         <span
@@ -567,7 +567,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                         >
                           {i + 1}
                         </span>
-                        <span className="h-[72px] w-14 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/60">
+                        <span className="h-[72px] w-14 shrink-0 overflow-hidden rounded-2xl">
                           <NomineePhoto nominee={r} />
                         </span>
                         <span className="min-w-0 flex-1">
