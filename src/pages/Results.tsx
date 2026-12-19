@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getResults, getSettings, subscribeLive } from '../lib/api';
 import type { EventSettings, NomineeCategory, ResultRow } from '../lib/types';
@@ -37,86 +37,44 @@ const CATEGORIES: { id: NomineeCategory; label: string }[] = [
 ];
 
 
-function CrownIcon() {
-  const gid = useId().replace(/:/g, '');
-  return (
-    <svg viewBox="0 0 64 44" className="h-12 w-[4.5rem] sm:h-14 sm:w-24" aria-hidden="true">
-      <defs>
-        <linearGradient id={`cg-${gid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F6E3A1" />
-          <stop offset="38%" stopColor="#E3C98C" />
-          <stop offset="72%" stopColor="#C9A961" />
-          <stop offset="100%" stopColor="#9C7C3F" />
-        </linearGradient>
-        <linearGradient id={`cb-${gid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#D9B96F" />
-          <stop offset="100%" stopColor="#8A6D2F" />
-        </linearGradient>
-      </defs>
-      <circle cx="10" cy="11" r="3.6" fill={`url(#cg-${gid})`} stroke="#7A5F27" strokeWidth="1.2" />
-      <circle cx="32" cy="6" r="4" fill={`url(#cg-${gid})`} stroke="#7A5F27" strokeWidth="1.2" />
-      <circle cx="54" cy="11" r="3.6" fill={`url(#cg-${gid})`} stroke="#7A5F27" strokeWidth="1.2" />
-      <path d="M6 37 L10.5 14 L22 25 L32 10 L42 25 L53.5 14 L58 37 Z" fill={`url(#cg-${gid})`} stroke="#7A5F27" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M6 37 L10.5 14 L22 25 L32 10 L32 37 Z" fill="rgba(255,255,255,0.18)" />
-      <path d="M32 37 L32 10 L42 25 L53.5 14 L58 37 Z" fill="rgba(90,65,15,0.14)" />
-      <path d="M32 21 L35 25 L32 29 L29 25 Z" fill="#B4232E" stroke="#7A1F26" strokeWidth="0.8" />
-      <path d="M15.5 27 L18 30 L15.5 33 L13 30 Z" fill="#12736A" stroke="#0B4F48" strokeWidth="0.8" />
-      <path d="M48.5 27 L51 30 L48.5 33 L46 30 Z" fill="#12736A" stroke="#0B4F48" strokeWidth="0.8" />
-      <rect x="5" y="37" width="54" height="5.5" rx="2.6" fill={`url(#cb-${gid})`} stroke="#7A5F27" strokeWidth="1.2" />
-      <circle cx="32" cy="39.8" r="1.9" fill="#B4232E" />
-      <circle cx="18" cy="39.8" r="1.5" fill="#F6E3A1" />
-      <circle cx="46" cy="39.8" r="1.5" fill="#F6E3A1" />
-      <ellipse cx="17" cy="21" rx="6" ry="3" fill="rgba(255,255,255,0.35)" transform="rotate(-24 17 21)" />
-    </svg>
-  );
-}
-
 function WinnerCard({ r, catLabel, joint, votingOpen }: { r: RankedRow; catLabel: string; joint: boolean; votingOpen: boolean }) {
   return (
-    <div className="relative mt-10">
-      <div
-        className="absolute -top-10 left-1/2 z-20 -translate-x-1/2 -rotate-3"
-        style={{ filter: 'drop-shadow(0 7px 10px rgba(60,45,10,0.35))' }}
-      >
-        <CrownIcon />
-      </div>
-      <article
-        aria-label={`${r.full_name}, ${catLabel} category leader`}
-        className="relative overflow-hidden rounded-3xl border border-[#B99A55]/45 px-6 pb-7 pt-9 text-center shadow-[0_20px_50px_rgba(122,95,39,0.16)] backdrop-blur-md animate-fade-up"
-        style={{ backgroundImage: 'linear-gradient(165deg, rgba(247,238,211,0.95) 0%, rgba(185,154,85,0.18) 48%, rgba(255,255,255,0.65) 100%)' }}
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#B99A55]/20 blur-3xl" />
-        <div className="relative flex flex-col items-center">
-          <div className="h-44 w-36 overflow-hidden rounded-2xl shadow-[0_14px_36px_rgba(60,50,30,0.18)] ring-2 ring-[#B99A55]/50 sm:h-52 sm:w-40">
-            <NomineePhoto nominee={r} />
-          </div>
-          <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#8A6D2F]">
-            {joint ? 'Joint leader' : 'Leading'}
-          </p>
-          <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-black sm:text-4xl">{r.full_name}</h3>
-          <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-black/50">
-            {catLabel} category{r.department && r.department !== 'Department to be confirmed' ? `, ${r.department}` : ''}
-          </p>
-          <p className="mt-4 font-display text-5xl font-semibold leading-none text-[#8A6D2F]">{r.votes}</p>
-          <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-black/50">
-            {r.votes === 1 ? 'vote' : 'votes'}
-          </p>
-          {r.share > 0 && (
-            <p className="mt-1 text-[11px] text-black/45">{r.share.toFixed(1)}% of the {catLabel.toLowerCase()} vote</p>
-          )}
-          {votingOpen ? (
-            <Link
-              to="/vote"
-              className="mt-5 inline-block rounded-full bg-black px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
-            >
-              Vote for {r.full_name.split(' ')[0]}
-            </Link>
-          ) : (
-            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
-          )}
+    <article
+      aria-label={`${r.full_name}, ${catLabel} category leader`}
+      className="relative overflow-hidden rounded-3xl border border-[#B99A55]/45 px-6 pb-7 pt-7 text-center shadow-[0_20px_50px_rgba(122,95,39,0.16)] backdrop-blur-md animate-fade-up"
+      style={{ backgroundImage: 'linear-gradient(165deg, rgba(247,238,211,0.95) 0%, rgba(185,154,85,0.18) 48%, rgba(255,255,255,0.65) 100%)' }}
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#B99A55]/20 blur-3xl" />
+      <div className="relative flex flex-col items-center">
+        <div className="h-44 w-36 overflow-hidden rounded-2xl shadow-[0_14px_36px_rgba(60,50,30,0.18)] ring-2 ring-[#B99A55]/50 sm:h-52 sm:w-40">
+          <NomineePhoto nominee={r} />
         </div>
-      </article>
-    </div>
+        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#8A6D2F]">
+          {joint ? 'Joint leader' : 'Leading'}
+        </p>
+        <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-black sm:text-4xl">{r.full_name}</h3>
+        <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-black/50">
+          {catLabel} category{r.department && r.department !== 'Department to be confirmed' ? `, ${r.department}` : ''}
+        </p>
+        <p className="mt-4 font-display text-5xl font-semibold leading-none text-[#8A6D2F]">{r.votes}</p>
+        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-black/50">
+          {r.votes === 1 ? 'vote' : 'votes'}
+        </p>
+        {r.share > 0 && (
+          <p className="mt-1 text-[11px] text-black/45">{r.share.toFixed(1)}% of the {catLabel.toLowerCase()} vote</p>
+        )}
+        {votingOpen ? (
+          <Link
+            to="/vote"
+            className="mt-5 inline-block rounded-full bg-black px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
+          >
+            Vote for {r.full_name.split(' ')[0]}
+          </Link>
+        ) : (
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
+        )}
+      </div>
+    </article>
   );
 }
 
