@@ -15,18 +15,27 @@ import { isDemoMode, DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from '../lib/supaba
 import type { EventSettings, ResultRow } from '../lib/types';
 import { ElektronLogo } from '../components/Logo';
 import { StatusPill } from '../components/Layout';
-import { FlourishDivider, FrameCorners } from '../components/Ornaments';
 import { NomineesTab } from '../components/admin/NomineesTab';
 import { VotersTab } from '../components/admin/VotersTab';
-import { ConfirmModal, downloadCSV, esc, SectionTitle, StatCard } from '../components/admin/shared';
+import { FlourishDivider, FrameCorners } from '../components/Ornaments';
+import {
+  AdminIcon,
+  ConfirmModal,
+  SectionTitle,
+  StatCard,
+  adminGhostBtn,
+  downloadCSV,
+  esc,
+  type AdminIconName,
+} from '../components/admin/shared';
 
 type Tab = 'overview' | 'nominees' | 'voters' | 'controls' | 'qr';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'nominees', label: 'Nominees' },
-  { id: 'voters', label: 'Voter Register' },
-  { id: 'controls', label: 'Controls and Results' },
-  { id: 'qr', label: 'QR Code' },
+const TABS: { id: Tab; label: string; icon: AdminIconName }[] = [
+  { id: 'overview', label: 'Overview', icon: 'grid' },
+  { id: 'nominees', label: 'Nominees', icon: 'users' },
+  { id: 'voters', label: 'Voter Register', icon: 'clipboard' },
+  { id: 'controls', label: 'Controls and Results', icon: 'sliders' },
+  { id: 'qr', label: 'QR Code', icon: 'qr' },
 ];
 
 /* ─────────────────────────────── Login ─────────────────────────────── */
@@ -276,64 +285,145 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
     }
   }
 
+  async function handleSignOut() {
+    await adminSignOut();
+    onSignOut();
+  }
+
   function exportResults() {
     const sorted = [...results].sort((a, b) => b.votes - a.votes || a.display_order - b.display_order);
     downloadCSV('grand-affair-final-results.csv', [
-      'rank,full_name,department,status,votes',
-      ...sorted.map((r, i) => [i + 1, esc(r.full_name), esc(r.department), r.is_active ? 'active' : 'inactive', r.votes].join(',')),
+      'rank,full_name,department,category,status,votes',
+      ...sorted.map((r, i) =>
+        [i + 1, esc(r.full_name), esc(r.department), r.category, r.is_active ? 'active' : 'inactive', r.votes].join(','),
+      ),
       `total_votes,${totalVotes}`,
     ]);
   }
 
-  const tabCls = (t: Tab) =>
-    `shrink-0 border-b-2 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${
-      tab === t ? 'border-[#B99A55] text-[#9A7B3F]' : 'border-transparent text-black/55 hover:text-black'
-    }`;
+  const initials = email
+    .split('@')[0]
+    .split(/[._-]/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="overflow-hidden rounded-[24px] border border-black/[0.06] bg-white shadow-[0_24px_60px_rgba(23,32,27,0.10)]">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white px-5 py-4 sm:px-8">
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold tracking-tight text-neutral-900">{activeTab.label}</h1>
-            <p className="mt-0.5 truncate text-xs text-black/45">
-              Signed in as {email}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {settings && <StatusPill status={settings.voting_status} />}
+    <div className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
+      <div className="overflow-hidden rounded-[24px] border border-black/[0.06] bg-white shadow-[0_24px_60px_rgba(23,32,27,0.10)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+        {/* Sidebar */}
+        <aside className="flex flex-col bg-forest text-white">
+          <div className="flex items-center justify-between gap-3 px-6 pb-6 pt-7">
+            <ElektronLogo tone="white" heightClass="h-9" />
             <button
               type="button"
-              onClick={async () => {
-                await adminSignOut();
-                onSignOut();
-              }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-[13px] font-semibold text-black/75 shadow-sm transition hover:border-black/20 hover:text-black active:scale-[0.99]"
+              onClick={handleSignOut}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 lg:hidden"
+              aria-label="Sign out"
             >
-              Sign out
+              <AdminIcon name="logout" className="h-5 w-5" />
             </button>
           </div>
-        </header>
-        <div className="bg-[#FAF8F3] px-5 py-6 sm:px-8 sm:py-8">
-      {notice && (
-        <p role="status" className="border border-black/10 bg-gold/10 px-4 py-3 text-[12px] text-[#9A7B3F]">
-          {notice}{' '}
-          <button type="button" className="ml-2 underline underline-offset-4" onClick={() => setNotice(null)}>
-            Dismiss
-          </button>
-        </p>
-      )}
+          <div className="hidden px-6 lg:block">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">Organiser console</p>
+            <p className="mt-1.5 font-display text-xl leading-snug">The Grand Affair</p>
+            <p className="mt-1 text-xs text-white/50">{settings?.event_date ?? '21 December 2026'}</p>
+          </div>
 
-      <nav className="mt-7 flex gap-1 overflow-x-auto border-b border-black/10" aria-label="Dashboard sections">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" onClick={() => setTab(t.id)} className={tabCls(t.id)} aria-current={tab === t.id}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
+          <nav className="flex gap-1.5 overflow-x-auto px-4 py-4 lg:flex-col lg:overflow-visible lg:px-4 lg:py-6" aria-label="Dashboard sections">
+            {TABS.map((t) => {
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  aria-current={active}
+                  className={`flex shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-left text-[13px] font-medium transition ${
+                    active ? 'bg-white text-forest shadow-sm' : 'text-white/70 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <AdminIcon name={t.icon} className="h-[18px] w-[18px] shrink-0" />
+                  {t.label}
+                </button>
+              );
+            })}
+          </nav>
 
-      <div className="pt-8">
-        {tab === 'overview' && (
+          <div className="mt-auto hidden border-t border-white/10 p-4 lg:block">
+            <div className="rounded-2xl bg-white/[0.06] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/40">Public pages</p>
+              <div className="mt-3 space-y-1">
+                {[
+                  ['Voting page', '/vote'],
+                  ['Live leaderboard', '/results'],
+                ].map(([label, href]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between rounded-lg px-2 py-1.5 text-[13px] text-white/75 transition hover:bg-white/10 hover:text-white"
+                  >
+                    {label}
+                    <AdminIcon name="external" className="h-3.5 w-3.5 opacity-60" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 flex items-center gap-3 px-1">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-forest">
+                {initials || 'A'}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-xs text-white/70" title={email}>
+                {email}
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white"
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <AdminIcon name="logout" className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main column */}
+        <section className="min-w-0 bg-[#FAF8F3]">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white px-5 py-4 sm:px-8">
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-semibold tracking-tight text-neutral-900">{activeTab.label}</h1>
+              <p className="mt-0.5 truncate text-xs text-black/45">
+                Signed in as {email}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              {settings && <StatusPill status={settings.voting_status} />}
+              <button type="button" onClick={handleSignOut} className={`${adminGhostBtn} hidden !px-3.5 lg:inline-flex`}>
+                Sign out
+              </button>
+            </div>
+          </header>
+
+          <div className="px-5 py-6 sm:px-8 sm:py-8">
+            {notice && (
+              <p
+                role="status"
+                className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-[#7A5F27]"
+              >
+                <span className="flex-1">{notice}</span>
+                <button type="button" className="text-xs font-semibold underline underline-offset-4" onClick={() => setNotice(null)}>
+                  Dismiss
+                </button>
+              </p>
+            )}
+
+                  <div className="pt-8">
+{tab === 'overview' && (
           <div>
             <SectionTitle eyebrow="At a Glance" title="Event Overview" />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
@@ -500,6 +590,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         />
       </ConfirmModal>
         </div>
+        </section>
       </div>
     </div>
   );
@@ -522,19 +613,12 @@ export function Admin() {
 
   if (checking) {
     return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center" aria-busy="true">
-        <p className="text-[11px] uppercase tracking-[0.3em] text-black/50">Checking session…</p>
+      <div className="mx-auto max-w-md px-4 py-28 text-center" aria-busy="true">
+        <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-gold" />
+        <p className="mt-5 text-sm text-black/50">Checking session…</p>
       </div>
     );
   }
 
-  return email ? (
-    <Dashboard email={email} onSignOut={handleSignOut} />
-  ) : (
-    <Login
-      onSuccess={(e) => setEmail(e)}
-    />
-  );
+  return email ? <Dashboard email={email} onSignOut={handleSignOut} /> : <Login onSuccess={(e) => setEmail(e)} />;
 }
-
-
