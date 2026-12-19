@@ -84,53 +84,6 @@ export function Layout() {
       </main>
 
       <footer className="overflow-hidden border-t border-gold/25 bg-forest">
-        {marqueeNominees.length > 0 && (
-          <div className="pt-10">
-            <p className="text-center text-[10px] font-semibold uppercase tracking-[0.34em] text-ivory/50">
-              This year's nominees
-            </p>
-            <div className="relative mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-              <div className="flex w-max gap-5 pr-5 animate-footer-marquee hover:[animation-play-state:paused]">
-                {marqueeNominees.map((n, i) => {
-                  const initials = n.full_name
-                    .split(/\s+/)
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map((w) => w[0]?.toUpperCase())
-                    .join('');
-                  return (
-                    <figure key={`${n.id}-${i}`} className="w-28 shrink-0 sm:w-32" aria-hidden={i >= footerNominees.length || undefined}>
-                      <div className="rounded-[4px] bg-gradient-to-b from-[#E8D5A4] via-gold to-[#8A6D2F] p-[3px] shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
-                        <div className="rounded-[2px] bg-midnight p-1.5">
-                          <div className="aspect-[3/4] overflow-hidden bg-[#EFE7D8]">
-                            {n.photograph_url ? (
-                              <img
-                                src={n.photograph_url}
-                                alt={i < footerNominees.length ? `Photograph of ${n.full_name}` : ''}
-                                loading="lazy"
-                                className="h-full w-full object-cover object-top"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center" role="img" aria-label={`Photograph placeholder for ${n.full_name}`}>
-                                <span className="font-display text-4xl font-medium text-[#9A7B3F]">{initials || '?'}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <figcaption className="mt-2.5 text-center">
-                        <span className="block truncate text-[11px] font-semibold tracking-[0.06em] text-ivory/90">{n.full_name}</span>
-                        <span className="mt-0.5 block text-[9px] font-medium uppercase tracking-[0.26em] text-goldlight/70">
-                          {n.category === 'male' ? 'Male nominee' : 'Female nominee'}
-                        </span>
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 text-center sm:px-6">
           <div className="relative flex justify-center">
             <span
@@ -156,6 +109,49 @@ export function Layout() {
             {settings?.event_tagline ?? 'An Evening of Excellence'}
           </p>
         </div>
+        {marqueeNominees.length > 0 && (
+          <div
+            className="footer-grain relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+            aria-label="Nominees"
+          >
+            <div className="flex w-max gap-5 pr-5 opacity-40 saturate-[0.55] animate-footer-marquee hover:[animation-play-state:paused]">
+              {marqueeNominees.map((n, i) => {
+                const initials = n.full_name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0]?.toUpperCase())
+                  .join('');
+                return (
+                  <figure key={`${n.id}-${i}`} className="w-28 shrink-0 sm:w-32" aria-hidden={i >= footerNominees.length || undefined}>
+                    <div className="rounded-[4px] bg-gradient-to-b from-[#E8D5A4] via-gold to-[#8A6D2F] p-[3px] shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
+                      <div className="rounded-[2px] bg-midnight p-1.5">
+                        <div className="aspect-[3/4] overflow-hidden bg-[#EFE7D8]">
+                          {n.photograph_url ? (
+                            <img
+                              src={n.photograph_url}
+                              alt={i < footerNominees.length ? `Photograph of ${n.full_name}` : ''}
+                              loading="lazy"
+                              className="h-full w-full object-cover object-top"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center" role="img" aria-label={`Photograph placeholder for ${n.full_name}`}>
+                              <span className="font-display text-4xl font-medium text-[#9A7B3F]">{initials || '?'}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </figure>
+                );
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-forest via-forest/55 to-transparent"
+            />
+          </div>
+        )}
       </footer>
     </div>
   );
