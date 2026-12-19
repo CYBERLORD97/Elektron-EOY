@@ -1,0 +1,257 @@
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/500.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/400-italic.css';
+@import '@fontsource/playfair-display/500-italic.css';
+@import '@fontsource/playfair-display/600-italic.css';
+@import '@fontsource/montserrat/300.css';
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --midnight: #001b16;
+  --gold: #b99a55;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #001b16;
+  color: #f1e8d8;
+  font-family: Montserrat, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #b99a55;
+  color: #001b16;
+}
+
+/* Elegant thin scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #00150f;
+}
+::-webkit-scrollbar-thumb {
+  background: #3d2f16;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b99a55;
+}
+
+/* Accessible focus */
+:focus-visible {
+  outline: 2px solid #b99a55;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .gold-text {
+    background: linear-gradient(180deg, #B08D3E 0%, #8A6D2F 45%, #6F5522 78%, #96742F 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.38em];
+    color: #9A7B3F;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-3 bg-gold px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.28em] text-midnight transition-all duration-300 hover:bg-goldlight active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-3 border border-gold/60 px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.28em] text-black transition-all duration-300 hover:border-gold hover:bg-gold/10 active:scale-[0.99];
+  }
+
+  .input-luxe {
+    @apply w-full border border-black/15 bg-white px-4 py-3 text-sm text-black placeholder:text-black/35 transition-colors focus:border-gold focus:outline-none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    width: 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+.animate-pulse-dot {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+.animate-bar {
+  animation: barGrow 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-100a {
+  animation-delay: 0.1s;
+}
+.delay-200a {
+  animation-delay: 0.2s;
+}
+.delay-300a {
+  animation-delay: 0.3s;
+}
+.delay-400a {
+  animation-delay: 0.4s;
+}
+
+/* ── Lens Bloom atmosphere ─────────────────────────────────────── */
+@keyframes bloomBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+@keyframes floatUp {
+  0% { transform: translateY(24px); opacity: 0; }
+  15% { opacity: var(--o, 0.2); }
+  85% { opacity: var(--o, 0.2); }
+  100% { transform: translateY(-150px); opacity: 0; }
+}
+@keyframes driftGlow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(26px, -18px) scale(1.08); }
+}
+
+.animate-bloom { animation: bloomBreathe 10s ease-in-out infinite; }
+.animate-float-up { animation: floatUp 22s linear infinite; }
+.animate-drift { animation: driftGlow 16s ease-in-out infinite; }
+
+.glass-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background:
+    linear-gradient(102deg, rgba(255,255,255,.10), transparent 28%, rgba(255,255,255,.08) 62%, transparent 88%),
+    radial-gradient(ellipse 85% 34% at 54% 7%, rgba(255,255,255,.24), transparent 72%);
+}
+.glass-grain::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.54' numOctaves='3' seed='27' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* rounded controls inside the admin area only */
+.admin-round .btn-gold,
+.admin-round .btn-outline {
+  border-radius: 999px;
+}
+.admin-round .input-luxe {
+  border-radius: 12px;
+}
+
+/* grain applied to nominee images in the footer strip only */
+.nominee-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* film grain (photographic texture, very subtle) */
+.film-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+@keyframes footerMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-footer-marquee {
+  animation: footerMarquee 42s linear infinite;
+}
+
+@keyframes runwayFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.animate-runway-fill {
+  animation: runwayFill 5s linear forwards;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bloom,
+  .animate-float-up,
+  .animate-drift,
+  .animate-footer-marquee,
+  .animate-runway-fill {
+    animation: none;
+  }
+}
