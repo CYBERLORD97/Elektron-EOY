@@ -9,7 +9,7 @@ export function Vote() {
           Cast your vote
         </h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-black/55">
-          Pop your full name in once — that's your ballot. Then drag through the nominees, tap a portrait, and hit vote. Easy. (And yes, we check — one name gets one vote per category.)
+          Pop your full name in once. That's your ballot. Then drag through the nominees, tap a portrait, and hit vote. Easy. (And yes, we check: one name gets one vote per category.)
         </p>
       </div>
       <MomentumSlider showHero={false} />

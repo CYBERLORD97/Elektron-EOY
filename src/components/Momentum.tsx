@@ -534,7 +534,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
     if (!activeNominee || voting) return;
     const name = effectiveName;
     if (!isValidFullName(name)) {
-      setVoteError('Please enter your full name — first name and surname.');
+      setVoteError('Please enter your full name, first name and surname.');
       return;
     }
     setVoting(true);
@@ -548,15 +548,15 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
       const rs = await getResults().catch(() => []);
       setVotesMap(new Map(rs.map((r) => [r.nominee_id, r.votes])));
     } else if (res.error === 'NAME_ALREADY_USED') {
-      setVoteError('That name has already voted in this category. One name gets one vote per category — try the other category, another spelling, or have a word with an organiser.');
+      setVoteError('That name has already voted in this category. One name gets one vote per category. Try the other category, another spelling, or have a word with an organiser.');
     } else if (res.error === 'INVALID_NAME') {
-      setVoteError('Please enter your full name — first name and surname.');
+      setVoteError('Please enter your full name, first name and surname.');
     } else if (res.error === 'VOTING_CLOSED') {
       setVoteError('Voting has now closed. Thank you for being part of The Grand Affair.');
     } else if (res.error === 'NOMINEE_UNAVAILABLE') {
       setVoteError('This nominee is no longer available for voting.');
     } else {
-      setVoteError('We couldn’t reach the voting service. Please try again — your vote was not recorded.');
+      setVoteError('We couldn’t reach the voting service. Please try again. Your vote was not recorded.');
     }
   }
 
@@ -626,7 +626,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             className="mx-auto mt-5 max-w-lg text-sm leading-relaxed"
             style={{ color: 'rgba(0,0,0,0.62)', opacity: 0 }}
           >
-            Here are this year's Best Dressed nominees. Pop your name in the box, pick your favourite, done — <span className="font-semibold text-black">one vote per category</span>. Drag through the portraits and tap one to vote.
+            Here are this year's Best Dressed nominees. Pop your name in the box, pick your favourite, done: <span className="font-semibold text-black">one vote per category</span>. Drag through the portraits and tap one to vote.
           </p>
 
           {/* frosted name pill */}
@@ -666,7 +666,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                 type="submit"
                 className={`group flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-[12px] font-semibold tracking-wide text-white transition-colors ${savedName ? 'bg-[#B99A55] hover:bg-[#A8894A]' : 'bg-black hover:bg-neutral-800'}`}
                
-                aria-label={savedName ? 'Name saved — choose a nominee below' : 'Save my name and choose a nominee'}
+                aria-label={savedName ? 'Name saved, choose a nominee below' : 'Save my name and choose a nominee'}
               >
                 {savedName ? 'Saved ✓' : 'Continue'}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">
@@ -681,9 +681,9 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             {pillError ? (
               <span role="alert" className="font-semibold text-red-600 normal-case tracking-normal">{pillError}</span>
             ) : open ? (
-              <><span className="font-semibold text-black">One vote per category</span> · Voting is live now</>
+              <><span className="font-semibold text-black">One vote per category</span>. Voting is live now</>
             ) : (
-              <>Voting opens at the celebration · 21 · 12 · 2026</>
+              <>Voting opens at the celebration on 21 December 2026</>
             )}
           </p>
 
@@ -744,7 +744,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             <p role="alert" className="mt-2 text-[12px] font-semibold text-red-600">{pillError}</p>
           )}
           <p className="mt-3 text-[10px] uppercase tracking-[0.28em] text-black/45">
-            Drag the portraits · Tap one to view &amp; vote
+            Drag the portraits. Tap one to view &amp; vote
           </p>
         </div>
       )}
@@ -788,7 +788,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
           WebkitUserSelect: 'none',
         }}
         role="region"
-        aria-label="Nominee portraits — drag to browse, tap a portrait to view and vote"
+        aria-label="Nominee portraits, drag to browse, tap a portrait to view and vote"
       >
         {slides.length === 0 && (
           <div className="flex h-full min-h-[300px] items-center justify-center px-6 text-center">
@@ -927,7 +927,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
             ref={boxRef}
             role="dialog"
             aria-modal="true"
-            aria-label={`${activeNominee.full_name} — nominee details and voting`}
+            aria-label={`${activeNominee.full_name}, nominee details and voting`}
             className="fixed z-[99] overflow-hidden"
             style={{
               left: modalRect.left,
@@ -976,7 +976,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       Thanks for voting!
                     </h3>
                     <p data-modal-reveal className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      Your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. That name has voted in the {activeNominee.category} category now, so it can't vote again in this one — but it still gets one vote in the other category.
+                      Your vote for <span className="font-semibold text-black">{activeNominee.full_name}</span> is saved under “{effectiveName}”. That name has voted in the {activeNominee.category} category now, so it can't vote again in this one, but it still gets one vote in the other category.
                     </p>
                     <div data-modal-reveal className="mt-7 flex flex-wrap justify-center gap-3" style={fadeUpInit}>
                       <Link
@@ -1008,7 +1008,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       {activeNominee.full_name}
                     </h3>
                     <p data-modal-reveal className="mt-4 text-sm leading-relaxed text-black/60" style={fadeUpInit}>
-                      One of this year's Best Dressed nominees. The Grand Affair is on 21 December 2026 at The Hall of Odin, Ikate, Elegushi — black tie, of course. Voting is quick: your full name, one vote in each category, done.
+                      One of this year's Best Dressed nominees. The Grand Affair is on 21 December 2026 at The Hall of Odin, Ikate, Elegushi. Black tie, of course. Voting is quick: your full name, one vote in each category, done.
                     </p>
                     <p data-modal-reveal className="mt-6" style={fadeUpInit}>
                       <span className="font-display text-[1.6rem] font-medium text-black">
@@ -1016,7 +1016,7 @@ export function MomentumSlider({ showHero = true }: { showHero?: boolean }) {
                       </span>{' '}
                       <span className="text-xs text-black/40">
                         votes
-                        {totalVotes > 0 && ` · ${(((votesMap.get(activeNominee.id) ?? 0) / totalVotes) * 100).toFixed(1)}% of all votes`}
+                        {totalVotes > 0 && ` ${(((votesMap.get(activeNominee.id) ?? 0) / totalVotes) * 100).toFixed(1)}% of all votes`}
                       </span>
                     </p>
 

@@ -52,7 +52,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col bg-[#FCFAF6]">
       <header className="sticky top-0 z-40 border-b border-gold/30 bg-forest/95 shadow-[0_4px_20px_rgba(0,27,22,0.15)] backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-3" aria-label="The Grand Affair — home">
+          <Link to="/" className="flex items-center gap-3" aria-label="The Grand Affair">
             <ElektronLogo tone="white" />
           </Link>
           <nav className="flex items-center gap-3 sm:gap-7" aria-label="Primary">

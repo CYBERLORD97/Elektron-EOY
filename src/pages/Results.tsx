@@ -115,18 +115,18 @@ export function Results() {
 
         {closed && (
           <div className="mt-8 rounded-2xl border border-black/[0.06] border-t-2 border-t-[#B99A55] bg-white/70 px-6 py-6 text-center backdrop-blur-md" role="status">
-            <p className="font-display text-xl text-black">Voting's closed — thank you!</p>
+            <p className="font-display text-xl text-black">Voting's closed. Thank you!</p>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-black/60">
               {isTieAtTop && topVotes > 0
-                ? `The People's Choice ends in a tie at ${topVotes} votes. Congratulations to all our nominees — and thank you to everyone who voted.`
-                : 'That is a wrap — thank you to everyone who voted. Here are the final standings for the Best Dressed competition.'}
+                ? `The People's Choice ends in a tie at ${topVotes} votes. Congratulations to all our nominees, and thank you to everyone who voted.`
+                : 'That is a wrap. Thank you to everyone who voted. Here are the final standings for the Best Dressed competition.'}
             </p>
           </div>
         )}
 
         {error && (
           <div className="mt-10 rounded-2xl border border-red-200 bg-red-50 px-6 py-6 text-center" role="alert">
-            <p className="text-sm text-red-700">Could not load the results — give it a refresh in a moment.</p>
+            <p className="text-sm text-red-700">Could not load the results. Give it a refresh in a moment.</p>
           </div>
         )}
 
@@ -243,7 +243,7 @@ export function Results() {
                                 {r.department && r.department !== 'Department to be confirmed' ? `, ${r.department}` : ''}
                               </p>
                               <p className="mt-1.5 text-sm leading-relaxed text-black/60">
-                                One of this year's Best Dressed nominees at The Grand Affair. Tap below to cast your vote — one vote per category, per name.
+                                One of this year's Best Dressed nominees at The Grand Affair. Tap below to cast your vote: one vote per category, per name.
                               </p>
                               {settings?.voting_status === 'open' ? (
                                 <Link
