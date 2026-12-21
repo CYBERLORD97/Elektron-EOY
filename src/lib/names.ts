@@ -22,3 +22,15 @@ export function isValidFullName(raw: string): boolean {
   if (!n.includes(' ')) return false;
   return /^[\p{L}][\p{L}\s.'-]*$/u.test(n);
 }
+
+/**
+ * A written-in pick (Best Dressed Female / Male) may be a first name,
+ * a surname, or a full name: one or more words of letters, 2-80
+ * characters after normalisation. Short forms tally separately from
+ * full names by design, so a pick only needs to be a plausible name.
+ */
+export function isValidPickName(raw: string): boolean {
+  const n = normalizeName(raw);
+  if (n.length < 2 || n.length > 80) return false;
+  return /^[\p{L}][\p{L}\s.'-]*$/u.test(n);
+}

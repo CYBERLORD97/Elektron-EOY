@@ -11,13 +11,13 @@ export function Landing() {
           <div className="flex justify-center" aria-hidden="true">
             <ElektronLogo tone="white" heightClass="h-10 md:h-12" />
           </div>
-          <p className="mt-10 text-[10px] font-semibold uppercase tracking-[0.35em] text-goldlight">
+          <p className="mt-10 text-[9px] font-semibold uppercase tracking-[0.24em] text-goldlight sm:text-[10px] sm:tracking-[0.35em]">
             Elektron End of Year Celebration
           </p>
-          <h1 className="mt-5 font-display text-5xl font-medium leading-tight sm:text-6xl md:text-7xl">
+          <h1 className="mt-5 font-display text-[2.55rem] font-medium leading-[1.08] sm:text-6xl sm:leading-tight md:text-7xl">
             The Grand Affair
           </h1>
-          <p className="mt-6 text-[13px] font-medium uppercase tracking-[0.24em] text-ivory/70">
+          <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory/70 sm:text-[13px] sm:tracking-[0.24em]">
             An Evening of Excellence
           </p>
           <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-ivory/80">
