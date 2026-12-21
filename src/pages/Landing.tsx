@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ElektronLogo } from '../components/Logo';
+import { EventBackdrop } from '../components/EventBackdrop';
 
 export function Landing() {
   return (
     <>
-      <section className="relative overflow-hidden bg-forest text-white" aria-label="The Grand Affair">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-gold/20 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
-        <div className="relative mx-auto max-w-3xl px-6 py-24 text-center sm:py-32">
+      <section className="relative overflow-hidden text-white" aria-label="The Grand Affair">
+        <EventBackdrop variant="hero" />
+        <div className="relative z-10 mx-auto max-w-3xl px-6 py-24 text-center sm:py-32">
           <div className="flex justify-center" aria-hidden="true">
             <ElektronLogo tone="white" heightClass="h-10 md:h-12" />
           </div>
