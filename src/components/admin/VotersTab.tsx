@@ -1,43 +1,46 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { listVoters } from '../../lib/api';
-import type { VoterRecord } from '../../lib/types';
+import { listBallots } from '../../lib/api';
+import type { BallotRecord } from '../../lib/types';
 import { DotNumber, downloadCSV, esc, SectionTitle } from './shared';
 
 /**
- * Admin-only voter register. Guests vote with their full name; this
- * register is the organiser record of who has voted (and for whom).
- * Names are never shown on any public page.
+ * Admin-only ballot register. Each guest casts ONE ballot (their own
+ * full name plus a written-in Female pick and Male pick); this register
+ * is the organiser record of who cast what. Names are never shown on
+ * any public page.
  */
 export function VotersTab() {
-  const [voters, setVoters] = useState<VoterRecord[] | null>(null);
+  const [ballots, setBallots] = useState<BallotRecord[] | null>(null);
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listVoters()
-      .then(setVoters)
+    listBallots()
+      .then(setBallots)
       .catch(() => {
-        setVoters([]);
-        setError('Could not load the voter register.');
+        setBallots([]);
+        setError('Could not load the ballot register.');
       });
   }, []);
 
   const stats = useMemo(() => {
-    const all = voters ?? [];
+    const all = ballots ?? [];
     const unique = new Set(all.map((v) => v.voter_name.trim().toLowerCase().replace(/\s+/g, ' '))).size;
     return { total: all.length, unique, latest: all[0]?.created_at ?? null };
-  }, [voters]);
+  }, [ballots]);
 
   const filtered = useMemo(() => {
-    const all = voters ?? [];
+    const all = ballots ?? [];
     const q = search.trim().toLowerCase();
-    return q ? all.filter((v) => v.voter_name.toLowerCase().includes(q)) : all;
-  }, [voters, search]);
+    return q
+      ? all.filter((v) => v.voter_name.toLowerCase().includes(q) || v.pick_name.toLowerCase().includes(q))
+      : all;
+  }, [ballots, search]);
 
   function exportRegister() {
-    downloadCSV('grand-affair-voter-register.csv', [
-      'voter_name,nominee,created_at',
-      ...(voters ?? []).map((v) => [esc(v.voter_name), esc(v.nominee_name), esc(v.created_at)].join(',')),
+    downloadCSV('grand-affair-ballot-register.csv', [
+      'voter_name,category,pick_name,created_at',
+      ...(ballots ?? []).map((v) => [esc(v.voter_name), v.category, esc(v.pick_name), esc(v.created_at)].join(',')),
     ]);
   }
 
@@ -51,11 +54,12 @@ export function VotersTab() {
 
   return (
     <div>
-      <SectionTitle eyebrow="One vote per category" title="Voter Register" />
+      <SectionTitle eyebrow="One ballot per person" title="Ballot Register" />
       <p className="max-w-2xl text-[13px] leading-relaxed text-black/65">
-        Guests cast their vote by entering their full name. Once a name has voted it cannot vote
-        again. The system rejects duplicates automatically. This register is visible to
-        administrators only; names never appear on the public leaderboard.
+        Guests cast one ballot each: their own full name, plus the Best Dressed Female and Best
+        Dressed Male names they are writing in. Once a name has cast a ballot it cannot cast
+        another, and the system rejects duplicates automatically. This register is visible to
+        administrators only; voter names never appear on the public leaderboard.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -64,11 +68,11 @@ export function VotersTab() {
           style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', color: '#FFFFFF', backgroundImage: 'radial-gradient(ellipse 60% 40% at 80% 8%, rgba(185,154,85,.30), transparent 70%), radial-gradient(ellipse 55% 45% at 8% 92%, rgba(185,154,85,.16), transparent 70%), linear-gradient(180deg, #06402f 0%, #003B2D 48%, #00241b 100%)' } as CSSProperties}
         >
           <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
-            <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))', textShadow: '0 1px 2px rgba(0,0,0,.30)' }}>Votes Cast</p>
+            <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))', textShadow: '0 1px 2px rgba(0,0,0,.30)' }}>Ballot Entries</p>
             <div className="flex w-full items-center justify-center" style={{ marginTop: 'calc(26 * var(--u))', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))' }}>
               <DotNumber value={String(stats.total)} style={{ width: '34%' }} />
             </div>
-            <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>Total entries<br />recorded</p>
+            <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>Total picks<br />recorded</p>
           </div>
           <button type="button" onClick={() => scrollToId('voter-register-table')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View entries</button>
         </div>
@@ -82,7 +86,7 @@ export function VotersTab() {
             <div className="flex w-full items-center justify-center" style={{ marginTop: 'calc(26 * var(--u))', filter: 'drop-shadow(0 1px 1px rgba(122,95,39,.35))' }}>
               <DotNumber value={String(stats.unique)} style={{ width: '34%' }} />
             </div>
-            <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Duplicates blocked<br />automatically</p>
+            <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>One ballot<br />per name</p>
           </div>
           <button type="button" onClick={() => scrollToId('voter-matching-note')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>Matching note</button>
         </div>
@@ -92,13 +96,13 @@ export function VotersTab() {
           style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', animationDelay: '240ms', color: '#003B2D', backgroundImage: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,255,255,.95), transparent 70%), radial-gradient(ellipse 60% 50% at 92% 102%, rgba(185,154,85,.25), transparent 70%), linear-gradient(180deg, #fbf7ec 0%, #f3ead3 55%, #e9dcbc 100%)' } as CSSProperties}
         >
           <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
-            <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Latest Vote</p>
+            <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Latest Ballot</p>
             <div className="flex w-full items-center justify-center" style={{ marginTop: 'calc(26 * var(--u))' }}>
               <span className="whitespace-nowrap font-bold" style={{ fontSize: 'max(19px, calc(27 * var(--u)))', letterSpacing: '-0.02em' }}>{fmt(stats.latest)}</span>
             </div>
             <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Most recent<br />submission</p>
           </div>
-          <button type="button" onClick={exportRegister} disabled={!voters || voters.length === 0} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55] disabled:opacity-60" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>Export CSV</button>
+          <button type="button" onClick={exportRegister} disabled={!ballots || ballots.length === 0} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55] disabled:opacity-60" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>Export CSV</button>
         </div>
       </div>
       {error && (
@@ -109,7 +113,7 @@ export function VotersTab() {
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <label className="sr-only" htmlFor="voter-search">Search voter names</label>
+          <label className="sr-only" htmlFor="voter-search">Search ballot names</label>
           <input
             id="voter-search"
             value={search}
@@ -121,7 +125,7 @@ export function VotersTab() {
         <button
           type="button"
           onClick={exportRegister}
-          disabled={!voters || voters.length === 0}
+          disabled={!ballots || ballots.length === 0}
           className="shrink-0 rounded-full border border-black/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9A7B3F] hover:bg-gold/10 disabled:opacity-40"
         >
           Export register CSV
@@ -133,25 +137,27 @@ export function VotersTab() {
           <thead>
             <tr className="border-b border-black/10 bg-black/[0.04] text-[10px] uppercase tracking-[0.22em] text-[#9A7B3F]">
               <th className="px-4 py-3 font-semibold">Voter name</th>
-              <th className="px-4 py-3 font-semibold">Voted for</th>
+              <th className="px-4 py-3 font-semibold">Category</th>
+              <th className="px-4 py-3 font-semibold">Written in</th>
               <th className="px-4 py-3 font-semibold">Time</th>
             </tr>
           </thead>
           <tbody>
-            {voters === null && (
-              <tr><td colSpan={3} className="px-4 py-6 text-black/60">Loading register…</td></tr>
+            {ballots === null && (
+              <tr><td colSpan={4} className="px-4 py-6 text-black/60">Loading register…</td></tr>
             )}
-            {voters !== null && filtered.length === 0 && (
+            {ballots !== null && filtered.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-black/60">
-                  {search ? 'No voter names match your search.' : 'No votes recorded yet. The register fills as guests vote.'}
+                <td colSpan={4} className="px-4 py-6 text-black/60">
+                  {search ? 'No ballot names match your search.' : 'No ballots recorded yet. The register fills as guests vote.'}
                 </td>
               </tr>
             )}
             {filtered.slice(0, 300).map((v) => (
               <tr key={v.id} className="border-b border-black/10 text-black/80">
                 <td className="px-4 py-2.5 font-semibold text-black">{v.voter_name}</td>
-                <td className="px-4 py-2.5">{v.nominee_name ?? 'Not recorded'}</td>
+                <td className="px-4 py-2.5">{v.category === 'male' ? 'Male' : 'Female'}</td>
+                <td className="px-4 py-2.5">{v.pick_name}</td>
                 <td className="px-4 py-2.5">{fmt(v.created_at)}</td>
               </tr>
             ))}
@@ -165,7 +171,8 @@ export function VotersTab() {
       )}
       <p id="voter-matching-note" className="mt-3 scroll-mt-24 text-[11px] leading-relaxed text-black/45">
         Duplicate protection is case- and spacing-insensitive: “Adaeze Okafor”, “adaeze okafor” and
-        “Adaeze  Okafor” are treated as the same voter.
+        “Adaeze  Okafor” are treated as the same voter. Written-in picks are tallied the same way,
+        so spelling a name differently in capital letters still counts for the same person.
       </p>
     </div>
   );

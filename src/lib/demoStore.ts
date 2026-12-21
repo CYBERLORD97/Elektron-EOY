@@ -1,37 +1,52 @@
-import type { EventSettings, Nominee, NomineeCategory } from './types';
-import { nameKey } from './names';
+import type { BallotCategory, EventSettings } from './types';
+import { nameKey, normalizeName } from './names';
 
 /**
  * DEMO MODE store.
  *
  * When no Supabase project is configured, the app runs against this
  * browser-local store so organisers can rehearse the entire event flow
- * (browse → vote by name → leaderboard → admin). The data model and
- * one-vote-per-name rule mirror production exactly; only persistence
+ * (fill in the ballot → live tally → admin register). The data model and
+ * one-ballot-per-person rule mirror production exactly; only persistence
  * differs. Nothing here is shipped as "real" data — connecting Supabase
  * (see README) swaps this store for Postgres.
+ *
+ * Ballot model: each guest submits ONE ballot with their own full name
+ * plus a written-in pick for Best Dressed Female and Best Dressed Male.
+ * That is stored as two rows (one per category) sharing the voter name.
+ * `pick_count` is a denormalised running total of how many ballots chose
+ * that pick (case-insensitive), used by the public leaderboard.
  */
 
-export interface DemoVote {
+export interface DemoBallot {
   id: string;
-  nominee_id: string;
   voter_name: string; // display form, as entered (trimmed)
   voter_key: string; // normalised lowercase key — uniqueness enforced on this
-  category: NomineeCategory; // category the vote was cast in (one vote per category)
+  category: BallotCategory;
+  pick_name: string; // display form of the written-in name
+  pick_key: string; // normalised lowercase key of the pick
+  pick_count: number; // running total of ballots for this pick, per category
   created_at: string;
 }
 
 export interface DemoDB {
   settings: EventSettings;
-  nominees: Nominee[];
-  votes: DemoVote[];
+  ballots: DemoBallot[];
 }
 
-const KEY = 'grand-affair-demo-db-v3-names';
+const KEY = 'grand-affair-demo-db-v4-ballots';
 const EVENT = 'grand-affair-db-changed';
 
 const uid = () => crypto.randomUUID();
 const nowISO = () => new Date().toISOString();
+
+/** Recompute the denormalised pick_count for one (category, pick) group. */
+export function recountPick(ballots: DemoBallot[], category: BallotCategory, pickKey: string): void {
+  const total = ballots.filter((b) => b.category === category && b.pick_key === pickKey).length;
+  ballots.forEach((b) => {
+    if (b.category === category && b.pick_key === pickKey) b.pick_count = total;
+  });
+}
 
 function seed(): DemoDB {
   const ts = nowISO();
@@ -47,40 +62,67 @@ function seed(): DemoDB {
     updated_at: ts,
   };
 
-  const names = ['Nominee One', 'Nominee Two', 'Nominee Three', 'Nominee Four', 'Nominee Five', 'Nominee Six'];
-  const nominees: Nominee[] = names.map((n, i) => ({
-    id: uid(),
-    full_name: n,
-    department: '',
-    category: (i % 2 === 0 ? 'female' : 'male') as NomineeCategory,
-    photograph_url: `/mockups/nominee-${i + 1}.jpg`,
-    is_active: true,
-    display_order: i + 1,
-    created_at: ts,
-    updated_at: ts,
-  }));
+  // Rehearsal seed: a believable spread of write-in ballots under unique
+  // demo voter names, so the tally behaviour can be inspected. Pools carry
+  // weights (repeated entries) so a few names come up most often.
+  const femalePool = [
+    ...Array(7).fill('Adaeze Okafor'),
+    ...Array(5).fill('Blessing Adeyemi'),
+    ...Array(4).fill('Chiamaka Nwosu'),
+    ...Array(3).fill('Funke Bello'),
+    ...Array(2).fill('Halima Yusuf'),
+    ...Array(2).fill('Ifeoma Eze'),
+    'Kemi Adebayo',
+    'Ngozi Obi',
+  ];
+  const malePool = [
+    ...Array(6).fill('Emeka Obi'),
+    ...Array(5).fill('Tunde Bakare'),
+    ...Array(4).fill('Ibrahim Sule'),
+    ...Array(3).fill('Segun Adebayo'),
+    ...Array(2).fill('Yemi Alao'),
+    ...Array(2).fill('Chidi Okonkwo'),
+    'Oluwaseun Peters',
+    'Babatunde Yusuf',
+  ];
 
-  // Rehearsal seed: a believable spread of demo votes (each under a unique
-  // demo voter name) so leaderboard behaviour can be inspected.
-  const seedCounts = [42, 31, 27, 18, 12, 8];
-  const votes: DemoVote[] = [];
-  let counter = 0;
-  nominees.forEach((nom, ni) => {
-    for (let i = 0; i < seedCounts[ni]; i++) {
-      counter++;
-      const voter = `Demo Guest ${String(counter).padStart(3, '0')}`;
-      votes.push({
-        id: uid(),
-        nominee_id: nom.id,
-        voter_name: voter,
-        voter_key: nameKey(voter),
-        category: nom.category,
-        created_at: nowISO(),
-      });
-    }
+  const ballots: DemoBallot[] = [];
+  const BALLOT_COUNT = 72;
+  for (let i = 0; i < BALLOT_COUNT; i++) {
+    const voter = `Demo Guest ${String(i + 1).padStart(3, '0')}`;
+    const voterKey = nameKey(voter);
+    const when = new Date(Date.now() - (BALLOT_COUNT - i) * 60_000).toISOString();
+    const female = femalePool[(i * 7 + 3) % femalePool.length];
+    const male = malePool[(i * 11 + 5) % malePool.length];
+    ballots.push({
+      id: uid(),
+      voter_name: voter,
+      voter_key: voterKey,
+      category: 'female',
+      pick_name: female,
+      pick_key: nameKey(female),
+      pick_count: 0,
+      created_at: when,
+    });
+    ballots.push({
+      id: uid(),
+      voter_name: voter,
+      voter_key: voterKey,
+      category: 'male',
+      pick_name: male,
+      pick_key: nameKey(male),
+      pick_count: 0,
+      created_at: when,
+    });
+  }
+  // Fill in the denormalised totals.
+  const groups = new Set(ballots.map((b) => `${b.category}|${b.pick_key}`));
+  groups.forEach((g) => {
+    const [category, pickKey] = g.split('|') as [BallotCategory, string];
+    recountPick(ballots, category, pickKey);
   });
 
-  return { settings, nominees, votes };
+  return { settings, ballots };
 }
 
 let cache: DemoDB | null = null;
@@ -91,16 +133,6 @@ export function getDB(): DemoDB {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       cache = JSON.parse(raw) as DemoDB;
-      // Fill in mock-up portraits for nominees that have none yet (demo rehearsal imagery).
-      cache.nominees.forEach((n, i) => {
-        if (!n.photograph_url) n.photograph_url = `/mockups/nominee-${(i % 6) + 1}.jpg`;
-        if (n.department === 'Department to be confirmed') n.department = '';
-        if (!n.category) n.category = i % 2 === 0 ? 'female' : 'male';
-      });
-      const catByNominee = new Map(cache.nominees.map((n) => [n.id, n.category]));
-      cache.votes.forEach((v) => {
-        if (!v.category) v.category = catByNominee.get(v.nominee_id) ?? 'female';
-      });
       return cache;
     }
   } catch {
@@ -115,7 +147,7 @@ function persist(db: DemoDB) {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch {
-    /* storage full (large photos) — keep in-memory copy alive */
+    /* storage full — keep in-memory copy alive */
   }
 }
 
@@ -151,4 +183,4 @@ export function resetDB(): DemoDB {
   return cache;
 }
 
-export const demoHelpers = { uid, nowISO };
+export const demoHelpers = { uid, nowISO, nameKey, normalizeName };

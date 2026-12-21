@@ -24,22 +24,27 @@ working rehearsal mode (data in the browser, identical rules):
 | Page | What |
 |---|---|
 | `/` | Landing — invitation-style hero, countdown, how to vote |
-| `/vote` | Nominee gallery, selection, voting-code modal, confirmation |
+| `/vote` | Write-in ballot: guest's own name + Best Dressed Female/Male picks |
 | `/results` | Live leaderboard (auto-updates, tie-aware) |
 | `/admin` | Login: `admin@elektron.example` / `GrandAffair2026` |
 
 In rehearsal mode any full name that hasn't voted yet will work (e.g. “Test Voter”) — try
 voting twice with it to see the duplicate protection. Everything you
-do in Admin (add nominees + photos, view the voter register, open/close
-voting, reset) behaves exactly as it will live.
+do in Admin (view the ballot register, open/close voting, reset, export
+results) behaves exactly as it will live. (The rehearsal ballot box
+comes pre-filled with demo ballots so the leaderboard has something to
+show; Admin → Reset clears it.)
 
 ## Go live with Supabase (≈10 minutes)
 
 1. **Create a project** at [supabase.com](https://supabase.com).
 2. **SQL Editor → paste `supabase/schema.sql` → Run.** This creates
-   `nominees`, `votes` (with voter names), `settings`, `admin_users`,
-   RLS policies, the Storage bucket `nominee-photos`, and the secure
-   RPCs (`cast_vote`, `public_results`, `admin_reset_competition`).
+   `ballots` (write-in picks with voter names), `settings`, `admin_users`,
+   RLS policies, and the secure RPCs (`cast_ballot`, `public_results`,
+   `admin_list_ballots`, `admin_reset_competition`).
+   **Already have a project from the earlier nominee-gallery version?**
+   Run `supabase/migration-writein-ballots.sql` once instead: it swaps
+   the old tables for `ballots` and keeps your settings and admin login.
 3. **Authentication → Users → Add user** — create the organiser account(s).
 4. **Grant admin rights** in the SQL editor (repeat per organiser):
    ```sql
@@ -53,39 +58,37 @@ voting, reset) behaves exactly as it will live.
    Vercel/Netlify). Optionally deploy the bundled Edge Function:
    Set the env vars on the host *before* building (they are baked in
    at build time), then redeploy after any change.
-   `supabase functions deploy cast-vote`.
 7. **Admin → QR Code tab:** enter the permanent public URL, download
    the PNG, print for table cards/signage, and test on Android + iPhone.
-8. **Add the real nominees:** live mode starts empty (the sample
-   nominees only exist in rehearsal mode) — Admin → Nominees, upload
-   each photograph, and set Male/Female category per nominee.
-9. **On the day:** Admin → Controls → **Open Voting**. Guests simply
-   enter their full name to vote — no codes to print or issue. Each
-   name may vote once per category; a repeat vote in the same category
-   is rejected. Close voting afterwards to freeze final results, then
-   **Export Results CSV** (the Voter Register tab exports who voted).
+8. **On the day:** live mode starts with an empty ballot box — Admin →
+   Controls → **Open Voting**. Guests scan the QR, add their own full
+   name once, and write in their Best Dressed Female and Best Dressed
+   Male picks. Each name may cast one ballot only; a repeat is rejected.
+   The name written in most often in each category wins. Close voting
+   afterwards to freeze final results, then **Export Results CSV**
+   (the Ballot Register tab exports who cast what).
 
 ## Security model
 
-- **One name, one vote — enforced by the database.** Guests vote with
-  their full name; a unique index on the normalised name (trimmed,
-  whitespace-collapsed, lowercased) inside the atomic `cast_vote()`
-  transaction guarantees a name can never vote twice, even under
-  simultaneous submissions.
-- **Voter names are private.** Names are visible only to administrators
-  in the Voter Register; public pages expose aggregated counts only.
-- **RLS everywhere.** Anonymous visitors can only read *active* nominees,
-  settings, and aggregated standings via `public_results()`. Direct vote
-  inserts, nominee edits, code generation and settings changes are
-  impossible without an authenticated admin listed in `admin_users`.
+- **One ballot per person — enforced by the database.** Guests submit
+  their own full name plus two write-in picks; a unique constraint on
+  the normalised name inside the atomic `cast_ballot()` transaction
+  guarantees a name can never cast twice, even under simultaneous
+  submissions.
+- **Voter names are private.** Ballots are visible only to administrators
+  in the Ballot Register; public pages expose aggregated tallies only.
+- **RLS everywhere.** Anonymous visitors can only read settings and
+  aggregated tallies via `public_results()`. Direct ballot reads/writes
+  and settings changes are impossible without an authenticated admin
+  listed in `admin_users`.
 - **No service-role key in the browser** — only the anon key, which RLS
   renders safe.
-- **Live updates:** Supabase Realtime on `votes`/`settings` (+ a light
+- **Live updates:** Supabase Realtime on `ballots`/`settings` (+ a light
   polling fallback). The leaderboard never exposes individual votes.
 
 ## Event-day checklist
 
-- [ ] Nominee photos uploaded, names/departments checked, order set
+- [ ] Migration SQL run once (existing projects) and voting opened in Admin
 - [ ] QR code generated from the permanent URL, printed/tested on phones
 - [ ] Duplicate-name protection spot-checked (vote, retry with same name)
 - [ ] Voting opened from Admin → Controls (takes effect instantly)
@@ -107,7 +110,7 @@ bottom-sheet code modal).
 ```
 src/
   pages/        Landing · Vote · Results · Admin
-  components/   Layout, Ornaments (gold flourishes), Logo, NomineePhoto, admin/*
+  components/   Layout, Ornaments (gold flourishes), Logo, admin/*
   lib/          api.ts (Supabase ⇄ demo abstraction), names.ts (name rules),
                 demoStore.ts (rehearsal store), supabase.ts, types.ts
 supabase/

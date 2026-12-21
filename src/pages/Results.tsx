@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getResults, getSettings, subscribeLive } from '../lib/api';
-import type { EventSettings, NomineeCategory, ResultRow } from '../lib/types';
-import { NomineePhoto } from '../components/NomineePhoto';
+import type { BallotCategory, EventSettings, ResultRow } from '../lib/types';
 import { StatusPill } from '../components/Layout';
 
 interface RankedRow extends ResultRow {
@@ -13,7 +12,7 @@ interface RankedRow extends ResultRow {
 
 /** Standard competition ranking ("1224") with explicit ties, per category. */
 function rankCategory(rows: ResultRow[]): RankedRow[] {
-  const sorted = [...rows].sort((a, b) => b.votes - a.votes || a.display_order - b.display_order);
+  const sorted = [...rows].sort((a, b) => b.votes - a.votes || a.pick_name.localeCompare(b.pick_name));
   const total = sorted.reduce((a, r) => a + r.votes, 0);
   let prevVotes: number | null = null;
   let prevRank = 0;
@@ -31,34 +30,32 @@ function rankCategory(rows: ResultRow[]): RankedRow[] {
   });
 }
 
-const CATEGORIES: { id: NomineeCategory; label: string }[] = [
+const CATEGORIES: { id: BallotCategory; label: string }[] = [
   { id: 'female', label: 'Female' },
   { id: 'male', label: 'Male' },
 ];
 
+const rowKey = (r: ResultRow) => `${r.category}:${r.pick_name}`;
 
 function WinnerCard({ r, catLabel, joint, votingOpen }: { r: RankedRow; catLabel: string; joint: boolean; votingOpen: boolean }) {
   return (
     <article
-      aria-label={`${r.full_name}, ${catLabel} category leader`}
-      className="relative overflow-hidden rounded-3xl border border-[#B99A55]/45 px-6 pb-7 pt-7 text-center shadow-[0_20px_50px_rgba(122,95,39,0.16)] backdrop-blur-md animate-fade-up"
+      aria-label={`${r.pick_name}, ${catLabel} category leader`}
+      className="relative overflow-hidden rounded-3xl border border-[#B99A55]/45 px-6 pb-8 pt-8 text-center shadow-[0_20px_50px_rgba(122,95,39,0.16)] backdrop-blur-md animate-fade-up"
       style={{ backgroundImage: 'linear-gradient(165deg, rgba(247,238,211,0.95) 0%, rgba(185,154,85,0.18) 48%, rgba(255,255,255,0.65) 100%)' }}
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#B99A55]/20 blur-3xl" />
       <div className="relative flex flex-col items-center">
-        <div className="h-44 w-36 overflow-hidden rounded-2xl shadow-[0_14px_36px_rgba(60,50,30,0.18)] ring-2 ring-[#B99A55]/50 sm:h-52 sm:w-40">
-          <NomineePhoto nominee={r} />
-        </div>
-        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#8A6D2F]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#8A6D2F]">
           {joint ? 'Joint leader' : 'Leading'}
         </p>
-        <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-black sm:text-4xl">{r.full_name}</h3>
+        <h3 className="mt-3 font-display text-3xl font-medium leading-tight text-black sm:text-4xl">{r.pick_name}</h3>
         <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-black/50">
-          {catLabel} category{r.department && r.department !== 'Department to be confirmed' ? `, ${r.department}` : ''}
+          Best Dressed {catLabel}
         </p>
-        <p className="mt-4 font-display text-5xl font-semibold leading-none text-[#8A6D2F]">{r.votes}</p>
+        <p className="mt-5 font-display text-6xl font-semibold leading-none text-[#8A6D2F]">{r.votes}</p>
         <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-black/50">
-          {r.votes === 1 ? 'vote' : 'votes'}
+          {r.votes === 1 ? 'mention' : 'mentions'}
         </p>
         {r.share > 0 && (
           <p className="mt-1 text-[11px] text-black/45">{r.share.toFixed(1)}% of the {catLabel.toLowerCase()} vote</p>
@@ -66,12 +63,12 @@ function WinnerCard({ r, catLabel, joint, votingOpen }: { r: RankedRow; catLabel
         {votingOpen ? (
           <Link
             to="/vote"
-            className="mt-5 inline-block rounded-full bg-black px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
+            className="mt-6 inline-block rounded-full bg-black px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
           >
-            Vote for {r.full_name.split(' ')[0]}
+            Cast your ballot
           </Link>
         ) : (
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
+          <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
         )}
       </div>
     </article>
@@ -91,7 +88,7 @@ export function Results() {
       try {
         const [r, s] = await Promise.all([getResults(), getSettings()]);
         if (!alive) return;
-        setRows(r.filter((x) => x.is_active));
+        setRows(r);
         setSettings(s);
         setError(false);
         setUpdatedAt(new Date());
@@ -109,9 +106,9 @@ export function Results() {
 
   const total = useMemo(() => (rows ?? []).reduce((a, r) => a + r.votes, 0), [rows]);
   const byCategory = useMemo(() => {
-    const map = new Map<NomineeCategory, RankedRow[]>();
+    const map = new Map<BallotCategory, RankedRow[]>();
     for (const c of CATEGORIES) {
-      map.set(c.id, rankCategory((rows ?? []).filter((r) => (r.category ?? 'female') === c.id)));
+      map.set(c.id, rankCategory((rows ?? []).filter((r) => r.category === c.id)));
     }
     return map;
   }, [rows]);
@@ -160,7 +157,7 @@ export function Results() {
             <p className="font-display text-xl text-black">Voting's closed. Thank you!</p>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-black/60">
               {isTieAtTop && topVotes > 0
-                ? `The People's Choice ends in a tie at ${topVotes} votes. Congratulations to all our nominees, and thank you to everyone who voted.`
+                ? `The People's Choice ends in a tie at ${topVotes} mentions. Congratulations to everyone named, and thank you to everyone who voted.`
                 : 'That is a wrap. Thank you to everyone who voted. Here are the final standings for the Best Dressed competition.'}
             </p>
           </div>
@@ -177,7 +174,6 @@ export function Results() {
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex animate-pulse items-center gap-4 rounded-2xl border border-black/[0.06] bg-white/60 px-4 py-4 backdrop-blur-md">
                 <div className="h-7 w-8 shrink-0 bg-black/[0.07]" />
-                <div className="h-16 w-12 shrink-0 bg-black/[0.07]" />
                 <div className="min-w-0 flex-1">
                   <div className="h-4 w-1/3 bg-black/[0.07]" />
                 </div>
@@ -189,9 +185,9 @@ export function Results() {
 
         {rows !== null && rows.length === 0 && (
           <div className="mt-16 text-center">
-            <h3 className="font-display text-3xl text-black">No nominees yet</h3>
+            <h3 className="font-display text-3xl text-black">No ballots yet</h3>
             <p className="mx-auto mt-3 max-w-md text-sm text-black/55">
-              Nominees haven't been published yet. Once voting opens, the live standings will pop up here on their own.
+              As guests write in their picks, the standings will appear here on their own.
             </p>
           </div>
         )}
@@ -210,25 +206,25 @@ export function Results() {
                   Best Dressed
                 </span>
                 <span className="ml-auto shrink-0 text-[11px] uppercase tracking-[0.18em] text-black/40">
-                  {catTotal} {catTotal === 1 ? 'vote' : 'votes'}
+                  {catTotal} {catTotal === 1 ? 'mention' : 'mentions'}
                 </span>
               </div>
 
               {leaders.length > 0 && (
                 <div className={`mt-5 grid gap-4 ${leaders.length > 1 ? 'sm:grid-cols-2' : ''}`}>
                   {leaders.map((r) => (
-                    <WinnerCard key={r.nominee_id} r={r} catLabel={cat.label} joint={leaders.length > 1} votingOpen={settings?.voting_status === 'open'} />
+                    <WinnerCard key={rowKey(r)} r={r} catLabel={cat.label} joint={leaders.length > 1} votingOpen={settings?.voting_status === 'open'} />
                   ))}
                 </div>
               )}
 
               {ranked.length === 0 ? (
-                <p className="py-8 text-sm text-black/45">No nominees in this category yet.</p>
+                <p className="py-8 text-sm text-black/45">No names written in this category yet.</p>
               ) : rest.length > 0 ? (
                 <ol className="mt-5 space-y-3" aria-label={`${cat.label} ranking`}>
                   {rest.map((r, i) => (
                     <li
-                      key={r.nominee_id}
+                      key={rowKey(r)}
                       className={`animate-fade-up rounded-2xl border backdrop-blur-md transition-all duration-300 hover:border-[#B99A55]/40 hover:shadow-[0_18px_44px_rgba(60,50,30,0.12)] ${
                         r.isLeader
                           ? 'border-[#B99A55]/40 bg-[#B99A55]/[0.10] shadow-[0_16px_40px_rgba(60,50,30,0.10)]'
@@ -238,9 +234,9 @@ export function Results() {
                     >
                       <button
                         type="button"
-                        onClick={() => setExpandedId((cur) => (cur === r.nominee_id ? null : r.nominee_id))}
-                        aria-expanded={expandedId === r.nominee_id}
-                        aria-controls={`lb-detail-${r.nominee_id}`}
+                        onClick={() => setExpandedId((cur) => (cur === rowKey(r) ? null : rowKey(r)))}
+                        aria-expanded={expandedId === rowKey(r)}
+                        aria-controls={`lb-detail-${r.category}`}
                         className="flex w-full cursor-pointer items-center gap-4 px-4 py-4 text-left sm:px-5"
                       >
                       <span
@@ -251,63 +247,55 @@ export function Results() {
                       >
                         {r.rankLabel}
                       </span>
-                      <div className="h-16 w-12 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/[0.06] sm:h-[4.5rem] sm:w-14">
-                        <NomineePhoto nominee={r} />
-                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-xl leading-tight text-black">
-                          {r.full_name}
+                          {r.pick_name}
                           {r.isLeader && (
                             <span className="ml-2.5 align-middle font-sans text-[9px] font-bold uppercase tracking-[0.24em] text-[#8A6D2F]">
                               {leaderCount > 1 ? 'Joint leader' : 'Leading'}
                             </span>
                           )}
                         </p>
-                        {r.department && r.department !== 'Department to be confirmed' && (
-                          <p className="truncate text-[10px] uppercase tracking-[0.18em] text-black/40">{r.department}</p>
-                        )}
+                        <p className="truncate text-[10px] uppercase tracking-[0.18em] text-black/40">
+                          Best Dressed {cat.label}
+                        </p>
                       </div>
                       <div className="shrink-0 text-right">
                         <p className={`font-display text-3xl leading-none ${r.isLeader ? 'font-semibold text-[#8A6D2F]' : 'text-black'}`}>
                           {r.votes}
                         </p>
                         <p className="mt-1.5 text-[9px] uppercase tracking-[0.22em] text-black/40">
-                          {r.votes === 1 ? 'vote' : 'votes'}
+                          {r.votes === 1 ? 'mention' : 'mentions'}
                           {catTotal > 0 && ` ${r.share.toFixed(1)}%`}
                         </p>
                       </div>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-black/35 transition-transform duration-300 ${expandedId === r.nominee_id ? 'rotate-180' : ''}`} aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-black/35 transition-transform duration-300 ${expandedId === rowKey(r) ? 'rotate-180' : ''}`} aria-hidden="true">
                         <polyline points="5 9 12 16 19 9" />
                       </svg>
                       </button>
                       <div
-                        id={`lb-detail-${r.nominee_id}`}
-                        className={`grid transition-all duration-300 ease-out ${expandedId === r.nominee_id ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                        id={`lb-detail-${r.category}`}
+                        className={`grid transition-all duration-300 ease-out ${expandedId === rowKey(r) ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                       >
                         <div className="overflow-hidden">
-                          <div className="mx-4 mb-4 flex flex-col gap-4 pt-2 sm:mx-5 sm:flex-row sm:items-center">
-                            <div className="h-28 w-24 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/[0.06]">
-                              <NomineePhoto nominee={r} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-black/40">
-                                {r.category === 'male' ? 'Male' : 'Female'} category
-                                {r.department && r.department !== 'Department to be confirmed' ? `, ${r.department}` : ''}
-                              </p>
-                              <p className="mt-1.5 text-sm leading-relaxed text-black/60">
-                                One of this year's Best Dressed nominees at The Grand Affair. Tap below to cast your vote: one vote per category, per name.
-                              </p>
-                              {settings?.voting_status === 'open' ? (
-                                <Link
-                                  to="/vote"
-                                  className="mt-3 inline-block rounded-full bg-black px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
-                                >
-                                  Vote for {r.full_name.split(' ')[0]}
-                                </Link>
-                              ) : (
-                                <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
-                              )}
-                            </div>
+                          <div className="mx-4 mb-4 pt-2 sm:mx-5">
+                            <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-black/40">
+                              Best Dressed {cat.label}
+                            </p>
+                            <p className="mt-1.5 text-sm leading-relaxed text-black/60">
+                              {r.pick_name} has been written in on {r.votes === 1 ? 'one ballot' : `${r.votes} ballots`} so far.
+                              The name written in most often in each category takes the evening.
+                            </p>
+                            {settings?.voting_status === 'open' ? (
+                              <Link
+                                to="/vote"
+                                className="mt-3 inline-block rounded-full bg-black px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-neutral-800"
+                              >
+                                Cast your ballot
+                              </Link>
+                            ) : (
+                              <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-black/40">Voting is closed</p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -325,15 +313,11 @@ export function Results() {
               to="/vote"
               className="inline-block rounded-full bg-black px-8 py-3 text-[12px] font-semibold uppercase tracking-[0.24em] text-white transition-colors hover:bg-neutral-800"
             >
-              Cast your vote
+              Cast your ballot
             </Link>
           ) : (
             <p className="font-display text-xl text-black/60">Thanks for voting!</p>
           )}
-          <p className="mt-8 text-[10px] uppercase leading-relaxed tracking-[0.3em] text-black/35">
-            <span className="block">{settings?.event_date ?? '21 December 2026'}</span>
-            <span className="block">{settings?.event_venue ?? 'The Hall of Odin, Ikate, Elegushi'}</span>
-          </p>
         </div>
       </div>
     </div>

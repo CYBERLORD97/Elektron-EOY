@@ -1,34 +1,29 @@
 import { supabase, isDemoMode, DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from './supabase';
-import { getDB, updateDB, subscribeDB, resetDB, demoHelpers } from './demoStore';
+import { getDB, updateDB, subscribeDB, resetDB, recountPick, demoHelpers } from './demoStore';
 import { isValidFullName, nameKey, normalizeName } from './names';
 import type {
-  CastVoteResult,
+  BallotCategory,
+  BallotRecord,
+  CastBallotResult,
   EventSettings,
-  Nominee,
-  NomineeCategory,
   ResultRow,
-  VoterRecord,
 } from './types';
 
 /**
  * Unified data layer.
  *
  * Every screen talks to this module only. When Supabase credentials are
- * configured it uses Postgres + Storage + Auth; otherwise it falls back
- * to the browser-local demo store with identical semantics. Raw voting
- * voter names are normalised before they ever reach a store.
+ * configured it uses Postgres + Auth; otherwise it falls back to the
+ * browser-local demo store with identical semantics.
+ *
+ * Ballot model (write-in): a guest submits ONE ballot with their own
+ * full name plus their written-in picks for Best Dressed Female and
+ * Best Dressed Male. One ballot per normalised own name. Public results
+ * are aggregated tallies per written-in name (most mentions wins) and
+ * never expose who voted for whom.
  */
 
 const DEMO_SESSION_KEY = 'grand-affair-admin-session';
-
-function fileToDataURL(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result as string);
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-}
 
 /* ─────────────────────────── Public reads ─────────────────────────── */
 
@@ -46,21 +41,6 @@ export async function getSettings(): Promise<EventSettings> {
   return getDB().settings;
 }
 
-export async function getActiveNominees(): Promise<Nominee[]> {
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('nominees')
-      .select('*')
-      .eq('is_active', true)
-      .order('display_order', { ascending: true });
-    if (error) throw error;
-    return (data ?? []) as Nominee[];
-  }
-  return getDB()
-    .nominees.filter((n) => n.is_active)
-    .sort((a, b) => a.display_order - b.display_order);
-}
-
 export async function getResults(): Promise<ResultRow[]> {
   if (supabase) {
     const { data, error } = await supabase.rpc('public_results');
@@ -68,20 +48,23 @@ export async function getResults(): Promise<ResultRow[]> {
     return (data ?? []) as ResultRow[];
   }
   const db = getDB();
-  const counts = new Map<string, number>();
-  db.votes.forEach((v) => counts.set(v.nominee_id, (counts.get(v.nominee_id) ?? 0) + 1));
-  return db.nominees
-    .map((n) => ({
-      nominee_id: n.id,
-      full_name: n.full_name,
-      department: n.department,
-      category: n.category,
-      photograph_url: n.photograph_url,
-      display_order: n.display_order,
-      is_active: n.is_active,
-      votes: counts.get(n.id) ?? 0,
-    }))
-    .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order);
+  const groups = new Map<string, { category: BallotCategory; pick_name: string; votes: number; latest: string }>();
+  db.ballots.forEach((b) => {
+    const key = `${b.category}|${b.pick_key}`;
+    const cur = groups.get(key);
+    if (!cur) {
+      groups.set(key, { category: b.category, pick_name: b.pick_name, votes: 1, latest: b.created_at });
+    } else {
+      cur.votes += 1;
+      if (b.created_at >= cur.latest) {
+        cur.latest = b.created_at;
+        cur.pick_name = b.pick_name;
+      }
+    }
+  });
+  return [...groups.values()]
+    .map(({ category, pick_name, votes }) => ({ category, pick_name, votes }))
+    .sort((a, b) => b.votes - a.votes || a.pick_name.localeCompare(b.pick_name));
 }
 
 let liveChannelSeq = 0;
@@ -94,7 +77,7 @@ export function subscribeLive(cb: () => void): () => void {
     // subscribe() makes supabase-js throw when adding listeners again.
     const channel = sb
       .channel(`grand-affair-live-${++liveChannelSeq}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'votes' }, cb)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ballots' }, cb)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'settings' }, cb)
       .subscribe();
     const poll = window.setInterval(cb, 10000);
@@ -108,50 +91,77 @@ export function subscribeLive(cb: () => void): () => void {
 
 /* ─────────────────────────── Voting ─────────────────────────── */
 
-export async function castVote(rawName: string, nomineeId: string): Promise<CastVoteResult> {
-  const displayName = normalizeName(rawName);
+/**
+ * Cast one write-in ballot: the guest's own full name, their Best
+ * Dressed Female pick and their Best Dressed Male pick.
+ */
+export async function castBallot(
+  rawVoterName: string,
+  rawFemalePick: string,
+  rawMalePick: string,
+): Promise<CastBallotResult> {
+  const voterName = normalizeName(rawVoterName);
+  const femalePick = normalizeName(rawFemalePick);
+  const malePick = normalizeName(rawMalePick);
   try {
     if (supabase) {
-      const { data, error } = await supabase.rpc('cast_vote', {
-        p_voter_name: displayName,
-        p_nominee_id: nomineeId,
+      const { data, error } = await supabase.rpc('cast_ballot', {
+        p_voter_name: voterName,
+        p_female: femalePick,
+        p_male: malePick,
       });
       if (error) return { ok: false, error: 'NETWORK_ERROR' };
-      const res = data as { ok: boolean; error?: CastVoteResult['error'] };
+      const res = data as { ok: boolean; error?: CastBallotResult['error'] };
       return res.ok ? { ok: true } : { ok: false, error: res.error ?? 'INVALID_NAME' };
     }
 
-    // Demo mode — mirrors the SQL cast_vote() transaction step for step.
+    // Demo mode — mirrors the SQL cast_ballot() transaction step for step.
     // All checks + the write happen in one synchronous mutation, and the
-    // normalised-name uniqueness check guarantees one vote per name.
-    const key = nameKey(displayName);
-    let result: CastVoteResult = { ok: false, error: 'INVALID_NAME' };
+    // normalised-name uniqueness check guarantees one ballot per person.
+    const key = nameKey(voterName);
+    let result: CastBallotResult = { ok: false, error: 'INVALID_NAME' };
     updateDB((db) => {
       if (db.settings.voting_status !== 'open') {
         result = { ok: false, error: 'VOTING_CLOSED' };
         return;
       }
-      const nominee = db.nominees.find((n) => n.id === nomineeId);
-      if (!nominee || !nominee.is_active) {
-        result = { ok: false, error: 'NOMINEE_UNAVAILABLE' };
-        return;
-      }
-      if (!isValidFullName(displayName)) {
+      if (!isValidFullName(voterName)) {
         result = { ok: false, error: 'INVALID_NAME' };
         return;
       }
-      if (db.votes.some((v) => v.voter_key === key && (v.category ?? nominee.category) === nominee.category)) {
+      if (!isValidFullName(femalePick) || !isValidFullName(malePick)) {
+        result = { ok: false, error: 'INVALID_PICK' };
+        return;
+      }
+      if (db.ballots.some((b) => b.voter_key === key)) {
         result = { ok: false, error: 'NAME_ALREADY_USED' };
         return;
       }
-      db.votes.push({
-        id: demoHelpers.uid(),
-        nominee_id: nomineeId,
-        voter_name: displayName,
-        voter_key: key,
-        category: nominee.category,
-        created_at: demoHelpers.nowISO(),
-      });
+      const ts = demoHelpers.nowISO();
+      db.ballots.push(
+        {
+          id: demoHelpers.uid(),
+          voter_name: voterName,
+          voter_key: key,
+          category: 'female',
+          pick_name: femalePick,
+          pick_key: nameKey(femalePick),
+          pick_count: 0,
+          created_at: ts,
+        },
+        {
+          id: demoHelpers.uid(),
+          voter_name: voterName,
+          voter_key: key,
+          category: 'male',
+          pick_name: malePick,
+          pick_key: nameKey(malePick),
+          pick_count: 0,
+          created_at: ts,
+        },
+      );
+      recountPick(db.ballots, 'female', nameKey(femalePick));
+      recountPick(db.ballots, 'male', nameKey(malePick));
       result = { ok: true };
     });
     return result;
@@ -191,158 +201,24 @@ export async function adminSessionEmail(): Promise<string | null> {
   return localStorage.getItem(DEMO_SESSION_KEY);
 }
 
-/* ─────────────────────────── Admin: nominees ─────────────────────────── */
+/* ─────────────────────────── Admin: ballot register ─────────────────────────── */
 
-export async function getAllNominees(): Promise<Nominee[]> {
+/** Admin-only list of ballots cast (names are never exposed publicly). */
+export async function listBallots(): Promise<BallotRecord[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('nominees')
-      .select('*')
-      .order('display_order', { ascending: true });
+    const { data, error } = await supabase.rpc('admin_list_ballots');
     if (error) throw error;
-    return (data ?? []) as Nominee[];
-  }
-  return [...getDB().nominees].sort((a, b) => a.display_order - b.display_order);
-}
-
-async function uploadPhoto(file: File): Promise<string> {
-  if (supabase) {
-    const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-    const path = `${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage
-      .from('nominee-photos')
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (error) throw error;
-    const { data } = supabase.storage.from('nominee-photos').getPublicUrl(path);
-    return data.publicUrl;
-  }
-  return fileToDataURL(file);
-}
-
-export interface NomineeInput {
-  full_name: string;
-  department: string | null;
-  category: NomineeCategory;
-  display_order: number;
-  is_active: boolean;
-  photoFile?: File | null;
-}
-
-export async function createNominee(input: NomineeInput): Promise<Nominee> {
-  const photograph_url = input.photoFile ? await uploadPhoto(input.photoFile) : null;
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('nominees')
-      .insert({
-        full_name: input.full_name,
-        department: input.department,
-        category: input.category,
-        display_order: input.display_order,
-        is_active: input.is_active,
-        photograph_url,
-      })
-      .select()
-      .single();
-    if (error) throw error;
-    return data as Nominee;
-  }
-  let created!: Nominee;
-  updateDB((db) => {
-    const ts = demoHelpers.nowISO();
-    created = {
-      id: demoHelpers.uid(),
-      full_name: input.full_name,
-      department: input.department,
-      category: input.category,
-      photograph_url,
-      is_active: input.is_active,
-      display_order: input.display_order,
-      created_at: ts,
-      updated_at: ts,
-    };
-    db.nominees.push(created);
-  });
-  return created;
-}
-
-export async function updateNominee(id: string, input: NomineeInput): Promise<Nominee> {
-  const photograph_url = input.photoFile ? await uploadPhoto(input.photoFile) : undefined;
-  if (supabase) {
-    const patch: Record<string, unknown> = {
-      full_name: input.full_name,
-      department: input.department,
-      category: input.category,
-      display_order: input.display_order,
-      is_active: input.is_active,
-      updated_at: new Date().toISOString(),
-    };
-    if (photograph_url !== undefined) patch.photograph_url = photograph_url;
-    const { data, error } = await supabase
-      .from('nominees')
-      .update(patch)
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as Nominee;
-  }
-  let updated!: Nominee;
-  updateDB((db) => {
-    const n = db.nominees.find((x) => x.id === id);
-    if (!n) return;
-    n.full_name = input.full_name;
-    n.department = input.department;
-    n.category = input.category;
-    n.display_order = input.display_order;
-    n.is_active = input.is_active;
-    if (photograph_url !== undefined) n.photograph_url = photograph_url;
-    n.updated_at = demoHelpers.nowISO();
-    updated = n;
-  });
-  return updated;
-}
-
-export async function deleteNominee(id: string): Promise<void> {
-  if (supabase) {
-    const { error } = await supabase.from('nominees').delete().eq('id', id);
-    if (error) throw error;
-    return;
-  }
-  updateDB((db) => {
-    db.nominees = db.nominees.filter((n) => n.id !== id);
-    db.votes = db.votes.filter((v) => v.nominee_id !== id);
-  });
-}
-
-/* ─────────────────────────── Admin: voter register ─────────────────────────── */
-
-/** Admin-only list of who has voted (names are never exposed publicly). */
-export async function listVoters(): Promise<VoterRecord[]> {
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('votes')
-      .select('id, voter_name, nominee_id, created_at, nominees(full_name)')
-      .order('created_at', { ascending: false })
-      .limit(2000);
-    if (error) throw error;
-    return (data ?? []).map((row: any) => ({
-      id: row.id,
-      voter_name: row.voter_name,
-      nominee_id: row.nominee_id,
-      nominee_name: row.nominees?.full_name ?? null,
-      created_at: row.created_at,
-    }));
+    return (data ?? []) as BallotRecord[];
   }
   const db = getDB();
-  const nameById = new Map(db.nominees.map((n) => [n.id, n.full_name]));
-  return [...db.votes]
+  return [...db.ballots]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .map((v) => ({
-      id: v.id,
-      voter_name: v.voter_name,
-      nominee_id: v.nominee_id,
-      nominee_name: nameById.get(v.nominee_id) ?? null,
-      created_at: v.created_at,
+    .map((b) => ({
+      id: b.id,
+      voter_name: b.voter_name,
+      category: b.category,
+      pick_name: b.pick_name,
+      created_at: b.created_at,
     }));
 }
 
@@ -373,7 +249,7 @@ export async function setVotingStatus(open: boolean): Promise<EventSettings> {
   return out;
 }
 
-/** Clears all votes, freeing every voter name to vote again (rehearsal-safe). */
+/** Clears all ballots, freeing every voter name to vote again (rehearsal-safe). */
 export async function resetCompetition(): Promise<void> {
   if (supabase) {
     const { error } = await supabase.rpc('admin_reset_competition');
@@ -381,7 +257,7 @@ export async function resetCompetition(): Promise<void> {
     return;
   }
   updateDB((db) => {
-    db.votes = [];
+    db.ballots = [];
   });
 }
 
