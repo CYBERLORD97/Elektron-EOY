@@ -246,12 +246,77 @@ body {
   transform-origin: left;
 }
 
+/* ── Event backdrop motion (hero + footer) ── */
+@keyframes mandalaSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-mandala-spin {
+  animation: mandalaSpin 300s linear infinite;
+  will-change: transform;
+}
+
+@keyframes mandalaBreathe {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.045); }
+}
+.animate-mandala-breathe {
+  animation: mandalaBreathe 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes paisleyFloat {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 0 -9px; rotate: 4deg; }
+}
+.animate-paisley-float {
+  animation: paisleyFloat 11s ease-in-out infinite alternate;
+  will-change: translate, rotate;
+}
+
+@keyframes cornerDrift {
+  from { translate: 0 0; opacity: 0.82; }
+  to { translate: 7px -5px; opacity: 1; }
+}
+.animate-corner-drift {
+  animation: cornerDrift 12s ease-in-out infinite alternate;
+  will-change: translate, opacity;
+}
+
+@keyframes glowBreathe {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+.animate-glow-breathe {
+  animation: glowBreathe 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes moteRise {
+  0% { transform: translate3d(0, 12px, 0); opacity: 0; }
+  12% { opacity: 0.85; }
+  65% { opacity: 0.45; }
+  100% { transform: translate3d(var(--mote-drift, 0px), -170px, 0); opacity: 0; }
+}
+.animate-mote-rise {
+  animation-name: moteRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-bloom,
   .animate-float-up,
   .animate-drift,
   .animate-footer-marquee,
-  .animate-runway-fill {
+  .animate-runway-fill,
+  .animate-mandala-spin,
+  .animate-mandala-breathe,
+  .animate-paisley-float,
+  .animate-corner-drift,
+  .animate-glow-breathe,
+  .animate-mote-rise {
     animation: none;
   }
 }
