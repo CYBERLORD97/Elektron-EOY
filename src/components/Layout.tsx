@@ -15,14 +15,16 @@ export function StatusPill({
   const open = status === 'open';
   return (
     <span
-      className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] shadow-sm backdrop-blur-md ${
-        open ? 'border-white/30 bg-black/[0.35] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_2px_10px_rgba(0,27,22,0.20)]' : 'border-white/25 bg-black/[0.25] text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+      className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] ${
+        open
+          ? 'bg-white text-[#003B2D] shadow-[0_2px_12px_rgba(0,27,22,0.20)] ring-1 ring-black/10'
+          : 'bg-[#E02334] text-white shadow-[0_2px_12px_rgba(224,35,52,0.40)]'
       } ${className}`}
       aria-label={open ? 'Voting is open' : 'Voting is closed'}
     >
       <span className="relative flex h-1.5 w-1.5">
-        {open && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60" />}
-        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${open ? 'bg-gold' : 'bg-white/40'}`} />
+        {open && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />}
+        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${open ? 'bg-emerald-600' : 'bg-white/85'}`} />
       </span>
       {open ? 'Voting Open' : 'Voting Closed'}
     </span>
@@ -53,7 +55,14 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FCFAF6]">
-      <header className="sticky top-0 z-40 border-b border-gold/30 bg-forest/95 shadow-[0_4px_20px_rgba(0,27,22,0.15)] backdrop-blur-md">
+      <header
+        className="sticky top-0 z-40 border-b border-gold/25 shadow-[0_4px_20px_rgba(0,27,22,0.25)] backdrop-blur-md"
+        style={{
+          backgroundColor: 'rgba(1, 8, 6, 0.94)',
+          backgroundImage:
+            'radial-gradient(ellipse 90% 240% at 50% -40%, rgba(8, 58, 43, 0.98) 0%, rgba(4, 35, 26, 0.96) 48%, rgba(1, 8, 6, 0.94) 100%)',
+        }}
+      >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="The Grand Affair">
             <ElektronLogo tone="white" />
