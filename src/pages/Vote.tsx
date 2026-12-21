@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { castBallot, getSettings } from '../lib/api';
-import { isValidFullName, normalizeName } from '../lib/names';
+import { isValidFullName, isValidPickName, normalizeName } from '../lib/names';
 import type { CastBallotError, EventSettings } from '../lib/types';
 
 const ERROR_COPY: Record<CastBallotError, string> = {
   VOTING_CLOSED: 'Voting is closed just now. Thank you for coming by.',
   INVALID_NAME: 'Please enter your full name: first and last name, letters only.',
-  INVALID_PICK: 'Please write in a full name for both Best Dressed Female and Best Dressed Male.',
+  INVALID_PICK: 'Please write in a name for both Best Dressed Female and Best Dressed Male. A first name or surname on its own is fine.',
   NAME_ALREADY_USED: 'That name has already cast a ballot. One ballot per person.',
   NETWORK_ERROR: 'Something went wrong while casting your ballot. Please try again.',
 };
@@ -84,7 +84,7 @@ export function Vote() {
       setError(ERROR_COPY.INVALID_NAME);
       return;
     }
-    if (!isValidFullName(femalePick) || !isValidFullName(malePick)) {
+    if (!isValidPickName(femalePick) || !isValidPickName(malePick)) {
       setError(ERROR_COPY.INVALID_PICK);
       return;
     }
@@ -157,7 +157,7 @@ export function Vote() {
               <Field
                 id="pick-female"
                 label="Best Dressed Female"
-                hint="Write in the full name of the woman you think takes it tonight."
+                hint="Write in her name. A first name or surname on its own is fine, but a full name counts her votes together."
                 value={female}
                 onChange={setFemale}
                 placeholder="Her full name"
@@ -165,7 +165,7 @@ export function Vote() {
               <Field
                 id="pick-male"
                 label="Best Dressed Male"
-                hint="Write in the full name of the man you think takes it tonight."
+                hint="Write in his name. A first name or surname on its own is fine, but a full name counts his votes together."
                 value={male}
                 onChange={setMale}
                 placeholder="His full name"
@@ -182,8 +182,8 @@ export function Vote() {
               {busy ? 'Casting your ballot…' : 'Cast ballot'}
             </button>
             <p className="mt-4 text-center text-[12px] leading-relaxed text-black/45">
-              Double check the spelling of the names you write in. Similar spellings count
-              separately, so the exact name matters.
+              A first name or surname works, but full names count together. “Adaeze” and
+              “Adaeze Okafor” are tallied as different names, so use the full name if you can.
             </p>
           </form>
         )}

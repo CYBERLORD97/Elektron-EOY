@@ -49,7 +49,7 @@ export function Layout() {
   }, [location.pathname]);
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `px-1 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] transition-colors ${
+    `px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors sm:text-[11px] sm:tracking-[0.28em] ${
       isActive ? 'text-goldlight' : 'text-ivory/70 hover:text-ivory'
     }`;
 
@@ -65,9 +65,9 @@ export function Layout() {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="The Grand Affair">
-            <ElektronLogo tone="white" />
+            <ElektronLogo tone="white" heightClass="h-7 sm:h-9" />
           </Link>
-          <nav className="flex items-center gap-3 sm:gap-7" aria-label="Primary">
+          <nav className="flex items-center gap-2 sm:gap-7" aria-label="Primary">
             <NavLink to="/vote" className={linkCls}>
               Vote
             </NavLink>
@@ -77,7 +77,7 @@ export function Layout() {
             <NavLink to="/admin" className={linkCls}>
               Admin
             </NavLink>
-            {settings && <StatusPill status={settings.voting_status} className="hidden md:inline-flex" />}
+            {settings && <StatusPill status={settings.voting_status} className="hidden sm:inline-flex" />}
           </nav>
         </div>
       </header>
@@ -95,7 +95,7 @@ export function Layout() {
             </span>
           </div>
           <p
-            className="mt-6 font-display text-2xl tracking-[0.22em]"
+            className="mt-6 font-display text-xl tracking-[0.18em] sm:text-2xl sm:tracking-[0.22em]"
             style={{
               backgroundImage: 'linear-gradient(180deg, #E8D5A4 0%, #C9A85E 45%, #A5853F 78%, #CBB276 100%)',
               WebkitBackgroundClip: 'text',

@@ -45,6 +45,10 @@ show; Admin → Reset clears it.)
    **Already have a project from the earlier nominee-gallery version?**
    Run `supabase/migration-writein-ballots.sql` once instead: it swaps
    the old tables for `ballots` and keeps your settings and admin login.
+   Projects set up before the short-pick update should also run
+   `supabase/migration-short-pick-names.sql` once: it lets voters write
+   in a first name or surname for Best Dressed instead of a full name
+   (their own name still needs to be a full name, one ballot per person).
 3. **Authentication → Users → Add user** — create the organiser account(s).
 4. **Grant admin rights** in the SQL editor (repeat per organiser):
    ```sql

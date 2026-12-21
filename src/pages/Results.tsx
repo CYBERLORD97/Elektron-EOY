@@ -123,10 +123,10 @@ export function Results() {
       <div className="relative mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
         {/* Masthead */}
         <div className="text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-black/45">
+          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/45 sm:text-[11px] sm:tracking-[0.35em]">
             Elektron End of Year Celebration
           </p>
-          <h1 className="mt-4 font-display text-5xl font-medium leading-none text-black sm:text-6xl">
+          <h1 className="mt-4 font-display text-4xl font-medium leading-none text-black sm:text-6xl">
             The Grand Affair
           </h1>
           <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.3em] text-black/55">

@@ -1,6 +1,6 @@
 import { supabase, isDemoMode, DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from './supabase';
 import { getDB, updateDB, subscribeDB, resetDB, recountPick, demoHelpers } from './demoStore';
-import { isValidFullName, nameKey, normalizeName } from './names';
+import { isValidFullName, isValidPickName, nameKey, normalizeName } from './names';
 import type {
   BallotCategory,
   BallotRecord,
@@ -129,7 +129,7 @@ export async function castBallot(
         result = { ok: false, error: 'INVALID_NAME' };
         return;
       }
-      if (!isValidFullName(femalePick) || !isValidFullName(malePick)) {
+      if (!isValidPickName(femalePick) || !isValidPickName(malePick)) {
         result = { ok: false, error: 'INVALID_PICK' };
         return;
       }

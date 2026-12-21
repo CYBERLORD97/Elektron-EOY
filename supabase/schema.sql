@@ -163,8 +163,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'INVALID_NAME');
   end if;
 
-  if not (length(v_female) between 3 and 80 and position(' ' in v_female) > 0 and v_female ~ v_alpha
-      and length(v_male) between 3 and 80 and position(' ' in v_male) > 0 and v_male ~ v_alpha) then
+  -- Picks may be a first name, a surname, or a full name (no space required).
+  if not (length(v_female) between 2 and 80 and v_female ~ v_alpha
+      and length(v_male) between 2 and 80 and v_male ~ v_alpha) then
     return jsonb_build_object('ok', false, 'error', 'INVALID_PICK');
   end if;
 
