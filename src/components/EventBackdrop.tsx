@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 
 /**
  * Shared "Grand Affair" backdrop, modelled on the event moodboard:
@@ -91,9 +91,9 @@ function Mandala({ className = '' }: { className?: string }) {
   );
 }
 
-function PaisleySprig({ className = '' }: { className?: string }) {
+function PaisleySprig({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 80 80" fill="none" aria-hidden="true" className={className} style={style}>
       <path
         d="M40 6 C40 6 66 28 66 46 C66 62 54 74 40 74 C26 74 15 63 15 50 C15 38 24 30 33 28 C29 34 30 41 36 43 C42 45 47 41 47 35 C47 29 42 26 38 27"
         stroke="#126450"
@@ -111,7 +111,7 @@ function PaisleySprig({ className = '' }: { className?: string }) {
   );
 }
 
-function GoldCorner({ className = '' }: { className?: string }) {
+function GoldCorner({ className = '', style }: { className?: string; style?: CSSProperties }) {
   const gid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const grad = `url(#goldband-${gid})`;
   const knots = [58, 118, 238, 298, 368];
@@ -129,7 +129,7 @@ function GoldCorner({ className = '' }: { className?: string }) {
     </g>
   );
   return (
-    <svg viewBox="0 0 480 320" fill="none" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 480 320" fill="none" aria-hidden="true" className={className} style={style}>
       <defs>
         <linearGradient id={`goldband-${gid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#C9A961" stopOpacity="0" />
@@ -168,6 +168,15 @@ function GoldCorner({ className = '' }: { className?: string }) {
   );
 }
 
+const GOLD_MOTES = Array.from({ length: 14 }, (_, i) => ({
+  left: `${4 + ((i * 37) % 90)}%`,
+  bottom: `${2 + ((i * 11) % 34)}%`,
+  size: 2 + (i % 3),
+  duration: 11 + (i % 5) * 2.4,
+  delay: -((i * 2.9) % 16),
+  drift: ((i * 7) % 9) - 4,
+}));
+
 export function EventBackdrop({ variant = 'footer' }: { variant?: 'footer' | 'hero' }) {
   const hero = variant === 'hero';
   return (
@@ -183,35 +192,89 @@ export function EventBackdrop({ variant = 'footer' }: { variant?: 'footer' | 'he
         }}
       />
 
-      {/* lace mandala medallion */}
-      <Mandala
-        className={`absolute left-1/2 max-w-none -translate-x-1/2 opacity-[0.7] ${
-          hero ? 'top-[34%] h-[740px] w-[740px] -translate-y-1/2' : 'top-1/2 h-[560px] w-[560px] -translate-y-1/2'
-        }`}
+      {/* breathing centre glow */}
+      <div
+        aria-hidden="true"
+        className="animate-glow-breathe absolute inset-0"
+        style={{
+          backgroundImage: hero
+            ? 'radial-gradient(ellipse 62% 48% at 50% 34%, rgba(23, 117, 90, 0.20) 0%, rgba(23, 117, 90, 0) 70%)'
+            : 'radial-gradient(ellipse 58% 52% at 50% 40%, rgba(23, 117, 90, 0.18) 0%, rgba(23, 117, 90, 0) 70%)',
+        }}
       />
 
+      {/* lace mandala medallion */}
+      <div
+        className={`animate-mandala-breathe pointer-events-none absolute left-1/2 max-w-none opacity-[0.7] ${
+          hero ? 'top-[34%] h-[740px] w-[740px]' : 'top-1/2 h-[560px] w-[560px]'
+        }`}
+      >
+        <Mandala className="animate-mandala-spin h-full w-full" />
+      </div>
+
       {/* paisley sprigs */}
-      <PaisleySprig className="absolute left-[5%] top-[13%] h-20 w-20 -rotate-12 opacity-40" />
-      <PaisleySprig className="absolute right-[6%] top-[8%] h-24 w-24 rotate-[118deg] opacity-35" />
-      <PaisleySprig className="absolute bottom-[5%] left-[13%] h-16 w-16 rotate-[38deg] opacity-30" />
+      <PaisleySprig
+        className="animate-paisley-float absolute left-[5%] top-[13%] h-20 w-20 -rotate-12 opacity-40"
+        style={{ animationDuration: '10s', animationDelay: '-1s' }}
+      />
+      <PaisleySprig
+        className="animate-paisley-float absolute right-[6%] top-[8%] h-24 w-24 rotate-[118deg] opacity-35"
+        style={{ animationDuration: '12.5s', animationDelay: '-4s' }}
+      />
+      <PaisleySprig
+        className="animate-paisley-float absolute bottom-[5%] left-[13%] h-16 w-16 rotate-[38deg] opacity-30"
+        style={{ animationDuration: '9s', animationDelay: '-3s' }}
+      />
       {hero && (
         <>
-          <PaisleySprig className="absolute left-[3%] top-[46%] h-28 w-28 rotate-[64deg] opacity-30" />
-          <PaisleySprig className="absolute right-[3%] top-[52%] h-28 w-28 -rotate-[52deg] opacity-30" />
-          <PaisleySprig className="absolute right-[14%] top-[17%] h-16 w-16 rotate-[140deg] opacity-35" />
+          <PaisleySprig
+            className="animate-paisley-float absolute left-[3%] top-[46%] h-28 w-28 rotate-[64deg] opacity-30"
+            style={{ animationDuration: '13s', animationDelay: '-5s' }}
+          />
+          <PaisleySprig
+            className="animate-paisley-float absolute right-[3%] top-[52%] h-28 w-28 -rotate-[52deg] opacity-30"
+            style={{ animationDuration: '11s', animationDelay: '-2.5s' }}
+          />
+          <PaisleySprig
+            className="animate-paisley-float absolute right-[14%] top-[17%] h-16 w-16 rotate-[140deg] opacity-35"
+            style={{ animationDuration: '10s', animationDelay: '-6s' }}
+          />
         </>
       )}
 
+      {/* rising gold motes */}
+      {(hero ? GOLD_MOTES : GOLD_MOTES.slice(0, 8)).map((m, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="animate-mote-rise absolute rounded-full bg-[#D8BE82] opacity-0"
+          style={
+            {
+              left: m.left,
+              bottom: m.bottom,
+              width: m.size,
+              height: m.size,
+              animationDuration: `${m.duration}s`,
+              animationDelay: `${m.delay}s`,
+              '--mote-drift': `${m.drift * 6}px`,
+              boxShadow: '0 0 6px rgba(216, 190, 130, 0.55)',
+            } as CSSProperties
+          }
+        />
+      ))}
+
       {/* gold filigree corner bands */}
       <GoldCorner
-        className={`absolute -bottom-3 max-w-none opacity-90 ${
+        className={`animate-corner-drift absolute -bottom-3 max-w-none opacity-90 ${
           hero ? '-right-10 h-[330px] w-[520px]' : '-right-6 h-[300px] w-[480px]'
         }`}
+        style={{ animationDuration: '12s' }}
       />
       <GoldCorner
-        className={`absolute -bottom-3 max-w-none -scale-x-100 opacity-90 ${
+        className={`animate-corner-drift absolute -bottom-3 max-w-none -scale-x-100 opacity-90 ${
           hero ? '-left-10 h-[330px] w-[520px]' : '-left-6 h-[300px] w-[480px]'
         }`}
+        style={{ animationDuration: '14s', animationDelay: '-5s' }}
       />
     </div>
   );
