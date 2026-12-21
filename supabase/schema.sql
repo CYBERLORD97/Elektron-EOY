@@ -149,6 +149,18 @@ drop policy if exists admin_users_self_read on public.admin_users;
 create policy admin_users_self_read on public.admin_users
   for select to authenticated using (public.is_admin());
 
+-- ── API access grants ───────────────────────────────────────────────────────
+-- RLS policies above decide WHICH rows each role can touch; these grants give
+-- the anon/authenticated roles permission to use the tables at all via the API.
+-- (Without them, requests fail with "permission denied for table ...".)
+grant usage on schema public to anon, authenticated;
+grant select on public.nominees to anon;
+grant select, insert, update, delete on public.nominees to authenticated;
+grant select on public.settings to anon;
+grant select, insert, update, delete on public.settings to authenticated;
+grant select on public.votes to authenticated;
+grant select on public.admin_users to authenticated;
+
 -- ── Storage bucket for nominee photographs ──────────────────────────────────
 insert into storage.buckets (id, name, public)
 values ('nominee-photos', 'nominee-photos', true)
