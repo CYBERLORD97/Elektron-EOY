@@ -4,19 +4,18 @@ import {
   adminSessionEmail,
   adminSignIn,
   adminSignOut,
-  getAllNominees,
   getResults,
   getSettings,
+  listBallots,
   resetCompetition,
   restoreDemoSeed,
   setVotingStatus,
 } from '../lib/api';
 import { isDemoMode, DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from '../lib/supabase';
+import { nameKey } from '../lib/names';
 import type { EventSettings, ResultRow } from '../lib/types';
 import { ElektronLogo } from '../components/Logo';
 import { StatusPill } from '../components/Layout';
-import { NomineePhoto } from '../components/NomineePhoto';
-import { NomineesTab } from '../components/admin/NomineesTab';
 import { VotersTab } from '../components/admin/VotersTab';
 import { FlourishDivider, FrameCorners } from '../components/Ornaments';
 import {
@@ -30,11 +29,10 @@ import {
   type AdminIconName,
 } from '../components/admin/shared';
 
-type Tab = 'overview' | 'nominees' | 'voters' | 'controls' | 'qr';
+type Tab = 'overview' | 'voters' | 'controls' | 'qr';
 const TABS: { id: Tab; label: string; icon: AdminIconName }[] = [
   { id: 'overview', label: 'Overview', icon: 'grid' },
-  { id: 'nominees', label: 'Nominees', icon: 'users' },
-  { id: 'voters', label: 'Voter Register', icon: 'clipboard' },
+  { id: 'voters', label: 'Ballot Register', icon: 'clipboard' },
   { id: 'controls', label: 'Controls and Results', icon: 'sliders' },
   { id: 'qr', label: 'QR Code', icon: 'qr' },
 ];
@@ -69,7 +67,7 @@ function Login({ onSuccess }: { onSuccess: (email: string) => void }) {
         <p className="eyebrow mt-7">Private Access</p>
         <h1 className="mt-3 font-display text-4xl tracking-[0.1em] text-black">ADMINISTRATOR</h1>
         <FlourishDivider className="mx-auto mt-4 h-4 w-44 text-[#9A7B3F]" />
-        <p className="mt-3 text-[12px] text-black/60">Sign in to manage nominees, the voter register and results.</p>
+        <p className="mt-3 text-[12px] text-black/60">Sign in to manage the ballot register, voting controls and results.</p>
 
         <form onSubmit={submit} className="mt-7 space-y-4 text-left">
           <div>
@@ -225,8 +223,7 @@ function QrTab() {
 function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>('overview');
   const [settings, setSettings] = useState<EventSettings | null>(null);
-  const [nomineeCount, setNomineeCount] = useState(0);
-  const [activeCount, setActiveCount] = useState(0);
+  const [ballotCount, setBallotCount] = useState(0);
   const [totalVotes, setTotalVotes] = useState(0);
   const [results, setResults] = useState<ResultRow[]>([]);
 
@@ -238,10 +235,9 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
 
   const refresh = useCallback(async () => {
     try {
-      const [s, nominees, res] = await Promise.all([getSettings(), getAllNominees(), getResults()]);
+      const [s, res, records] = await Promise.all([getSettings(), getResults(), listBallots()]);
       setSettings(s);
-      setNomineeCount(nominees.length);
-      setActiveCount(nominees.filter((n) => n.is_active).length);
+      setBallotCount(new Set(records.map((r) => nameKey(r.voter_name))).size);
       setResults(res);
       setTotalVotes(res.reduce((a, r) => a + r.votes, 0));
     } catch {
@@ -277,7 +273,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       if (isDemoMode) restoreDemoSeed();
       setConfirmReset(false);
       setResetText('');
-      setNotice('Competition reset. All votes have been cleared and every name can vote again.');
+      setNotice('Competition reset. All ballots have been cleared and every name can vote again.');
       await refresh();
     } catch {
       setNotice('Reset failed. Please try again.');
@@ -292,12 +288,11 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
   }
 
   function exportResults() {
-    const sorted = [...results].sort((a, b) => b.votes - a.votes || a.display_order - b.display_order);
+    const sorted = [...results].sort((a, b) => b.votes - a.votes || a.pick_name.localeCompare(b.pick_name));
     downloadCSV('grand-affair-final-results.csv', [
-      'rank,full_name,department,category,status,votes',
-      ...sorted.map((r, i) =>
-        [i + 1, esc(r.full_name), esc(r.department), r.category, r.is_active ? 'active' : 'inactive', r.votes].join(','),
-      ),
+      'rank,category,pick_name,votes',
+      ...sorted.map((r, i) => [i + 1, r.category, esc(r.pick_name), r.votes].join(',')),
+      `total_ballots,${ballotCount}`,
       `total_votes,${totalVotes}`,
     ]);
   }
@@ -433,13 +428,13 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', color: '#FFFFFF', backgroundImage: 'radial-gradient(ellipse 60% 40% at 80% 8%, rgba(185,154,85,.30), transparent 70%), radial-gradient(ellipse 55% 45% at 8% 92%, rgba(185,154,85,.16), transparent 70%), linear-gradient(180deg, #06402f 0%, #003B2D 48%, #00241b 100%)' } as CSSProperties}
               >
                 <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
-                  <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))', textShadow: '0 1px 2px rgba(0,0,0,.30)' }}>Nominees</p>
+                  <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))', textShadow: '0 1px 2px rgba(0,0,0,.30)' }}>Ballots Cast</p>
                   <div className="flex w-full items-center justify-center" style={{ marginTop: 'calc(26 * var(--u))', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))' }}>
-                    <DotNumber value={String(nomineeCount)} style={{ width: '34%' }} />
+                    <DotNumber value={String(ballotCount)} style={{ width: '34%' }} />
                   </div>
-                  <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>{activeCount} active in gallery</p>
+                  <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))', textShadow: '0 1px 1px rgba(0,0,0,.25)' }}>One ballot per guest</p>
                 </div>
-                <button type="button" onClick={() => setTab('nominees')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View nominees</button>
+                <button type="button" onClick={() => setTab('voters')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View register</button>
               </div>
 
               <div
@@ -461,13 +456,13 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                 style={{ '--u': 'calc(100cqw / 340)', containerType: 'inline-size', animationDelay: '240ms', color: '#003B2D', backgroundImage: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,255,255,.95), transparent 70%), radial-gradient(ellipse 60% 50% at 92% 102%, rgba(185,154,85,.25), transparent 70%), linear-gradient(180deg, #fbf7ec 0%, #f3ead3 55%, #e9dcbc 100%)' } as CSSProperties}
               >
                 <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-[10%] pb-[13%] text-center">
-                  <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Unique Voter<br />Names</p>
+                  <p className="font-bold leading-[1.48]" style={{ fontSize: 'max(17px, calc(22.7 * var(--u)))' }}>Names Written<br />In</p>
                   <div className="flex w-full items-center justify-center" style={{ marginTop: 'calc(26 * var(--u))' }}>
-                    <DotNumber value={String(totalVotes)} style={{ width: '34%' }} />
+                    <DotNumber value={String(results.length)} style={{ width: '34%' }} />
                   </div>
-                  <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>One vote per name,<br />per category</p>
+                  <p className="font-medium leading-[1.45] opacity-90" style={{ marginTop: 'calc(16 * var(--u))', fontSize: 'max(12.5px, calc(19.95 * var(--u)))' }}>Across both<br />categories</p>
                 </div>
-                <button type="button" onClick={() => setTab('voters')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View register</button>
+                <button type="button" onClick={() => setTab('controls')} className="absolute bottom-[6%] left-1/2 z-[6] -translate-x-1/2 rounded-full border border-black/10 bg-white/95 font-semibold text-[#003B2D] shadow-[0_2px_8px_rgba(0,27,22,0.18)] transition hover:-translate-y-px hover:bg-white focus-visible:outline focus-visible:outline-[#B99A55]" style={{ height: 'max(28px, calc(34 * var(--u)))', paddingLeft: 'max(11px, calc(14 * var(--u)))', paddingRight: 'max(11px, calc(14 * var(--u)))', fontSize: 'max(11px, calc(12 * var(--u)))', whiteSpace: 'nowrap' }}>View standings</button>
               </div>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl bg-black/[0.04] px-5 py-5">
@@ -493,7 +488,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
-                ['1. Prepare', 'Add nominees and photographs, then print the QR code. Guests vote with their names, so there is nothing to issue.'],
+                ['1. Prepare', 'Print the QR code. Guests write in the Best Dressed Female and Male names themselves: nothing to prepare.'],
                 ['2. Open voting', 'Open voting when guests arrive. It takes effect immediately everywhere.'],
                 ['3. Close and celebrate', 'Close voting to freeze the final leaderboard, then export the results.'],
               ].map(([t, b]) => (
@@ -506,7 +501,6 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
           </div>
         )}
 
-        {tab === 'nominees' && <NomineesTab />}
         {tab === 'voters' && <VotersTab />}
         {tab === 'qr' && <QrTab />}
 
@@ -521,7 +515,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                   <p className="mt-1 max-w-lg text-[12px] leading-relaxed text-black/60">
                     {open
                       ? 'Guests can cast votes right now. Closing voting takes effect immediately and freezes the final leaderboard.'
-                      : 'Guests can browse nominees but cannot vote. Re-opening voting resumes submissions instantly.'}
+                      : 'Guests can open the ballot but cannot submit. Re-opening voting resumes submissions instantly.'}
                   </p>
                 </div>
                 {settings && <StatusPill status={settings.voting_status} className="!border-0" />}
@@ -544,16 +538,16 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <div className="relative space-y-3">
                 {results.length === 0 && (
                   <div className="rounded-3xl bg-white/40 px-5 py-8 text-center text-sm text-black/55 backdrop-blur-md">
-                    No nominees yet.
+                    No ballots yet. Written-in names will appear here as guests vote.
                   </div>
                 )}
                 {[...results]
-                  .sort((a, b) => b.votes - a.votes || a.display_order - b.display_order)
+                  .sort((a, b) => b.votes - a.votes || a.pick_name.localeCompare(b.pick_name))
                   .map((r, i) => {
-                    const leader = i === 0 && r.votes > 0;
+                    const leader = r.votes > 0 && r.votes >= Math.max(0, ...results.filter((x) => x.category === r.category).map((x) => x.votes));
                     return (
                       <div
-                        key={r.nominee_id}
+                        key={`${r.category}-${r.pick_name}`}
                         className={`flex items-center gap-4 rounded-3xl px-4 py-3.5 backdrop-blur-md transition hover:bg-white/70 sm:px-5 ${
                           leader
                             ? 'bg-[#B99A55]/[0.14]'
@@ -567,19 +561,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
                         >
                           {i + 1}
                         </span>
-                        <span className="h-[72px] w-14 shrink-0 overflow-hidden rounded-2xl">
-                          <NomineePhoto nominee={r} />
-                        </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-display text-xl leading-tight text-neutral-900">{r.full_name}</span>
+                          <span className="block truncate font-display text-xl leading-tight text-neutral-900">{r.pick_name}</span>
                           <span className="mt-0.5 block truncate text-xs text-black/55">
-                            {r.category === 'male' ? 'Male category' : 'Female category'}
-                            {r.department ? `, ${r.department}` : ''}
+                            {r.category === 'male' ? 'Best Dressed Male' : 'Best Dressed Female'}
                           </span>
                           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${r.is_active ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-600'}`}>
-                              {r.is_active ? 'Active' : 'Inactive'}
-                            </span>
                             {leader && (
                               <span className="inline-flex rounded-full bg-[#B99A55]/20 px-2.5 py-1 text-[11px] font-semibold text-[#7A5F27]">
                                 Leading
@@ -613,7 +600,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
             <div className="mt-10 rounded-3xl bg-red-50 px-5 py-6 sm:px-6">
               <h3 className="font-display text-2xl text-red-700">Reset the competition</h3>
               <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-red-700">
-                Deletes every vote and frees every voter name to vote again, ready for a fresh run.
+                Deletes every ballot and frees every voter name to vote again, ready for a fresh run.
                 This is permanent for all votes cast so far, and it requires typing RESET to confirm.
               </p>
               <button
@@ -641,7 +628,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
       <ConfirmModal
         open={confirmReset}
         title="Reset the competition?"
-        body="Every vote will be deleted and every voter name freed to vote again. This cannot be undone."
+        body="Every ballot will be deleted and every voter name freed to vote again. This cannot be undone."
         confirmLabel="Reset Everything"
         danger
         busy={busy || resetText !== 'RESET'}

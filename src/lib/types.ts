@@ -1,6 +1,6 @@
 export type VotingStatus = 'open' | 'closed';
 
-export type NomineeCategory = 'male' | 'female';
+export type BallotCategory = 'male' | 'female';
 
 export interface EventSettings {
   id: string;
@@ -14,45 +14,34 @@ export interface EventSettings {
   updated_at: string;
 }
 
-export interface Nominee {
-  id: string;
-  full_name: string;
-  department: string | null;
-  category: NomineeCategory;
-  photograph_url: string | null;
-  is_active: boolean;
-  display_order: number;
-  created_at: string;
-  updated_at: string;
-}
-
+/**
+ * One row of the public tally: a written-in name and how many guest
+ * ballots picked it in that category. The most-mentions name per
+ * category is the winner.
+ */
 export interface ResultRow {
-  nominee_id: string;
-  full_name: string;
-  department: string | null;
-  category: NomineeCategory;
-  photograph_url: string | null;
-  display_order: number;
-  is_active: boolean;
+  category: BallotCategory;
+  pick_name: string;
   votes: number;
 }
 
-export interface VoterRecord {
+/** Admin-only view of a single ballot entry (never shown publicly). */
+export interface BallotRecord {
   id: string;
   voter_name: string;
-  nominee_id: string;
-  nominee_name: string | null;
+  category: BallotCategory;
+  pick_name: string;
   created_at: string;
 }
 
-export type CastVoteError =
+export type CastBallotError =
   | 'VOTING_CLOSED'
   | 'INVALID_NAME'
+  | 'INVALID_PICK'
   | 'NAME_ALREADY_USED'
-  | 'NOMINEE_UNAVAILABLE'
   | 'NETWORK_ERROR';
 
-export interface CastVoteResult {
+export interface CastBallotResult {
   ok: boolean;
-  error?: CastVoteError;
+  error?: CastBallotError;
 }
